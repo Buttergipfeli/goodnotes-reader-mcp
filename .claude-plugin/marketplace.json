@@ -1,0 +1,12 @@
+{
+  "name": "goodnotes-reader",
+  "description": "Unofficial, read-only Goodnotes access for Claude Code on macOS.",
+  "owner": { "name": "Buttergipfeli" },
+  "plugins": [
+    {
+      "name": "goodnotes-reader",
+      "source": "./plugin",
+      "description": "Read-only access to your Goodnotes notebooks on macOS. Unofficial."
+    }
+  ]
+}

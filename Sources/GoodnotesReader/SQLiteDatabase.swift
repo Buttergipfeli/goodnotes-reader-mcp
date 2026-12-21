@@ -1,0 +1,111 @@
+import Foundation
+import SQLite3
+
+struct SQLiteError: Error, CustomStringConvertible {
+    let description: String
+}
+
+enum SQLiteArgument {
+    case text(String)
+    case integer(Int)
+}
+
+enum SQLiteValue {
+    case text(String)
+    case integer(Int)
+    case real(Double)
+    case null
+}
+
+struct Row {
+    fileprivate let values: [String: SQLiteValue]
+
+    func string(_ column: String) -> String? {
+        switch values[column] {
+        case .text(let value): value
+        case .integer(let value): String(value)
+        case .real(let value): String(value)
+        default: nil
+        }
+    }
+
+    func int(_ column: String) -> Int? {
+        switch values[column] {
+        case .integer(let value): value
+        case .real(let value): Int(value)
+        case .text(let value): Int(value)
+        default: nil
+        }
+    }
+
+    func double(_ column: String) -> Double? {
+        switch values[column] {
+        case .real(let value): value
+        case .integer(let value): Double(value)
+        case .text(let value): Double(value)
+        default: nil
+        }
+    }
+}
+
+final class SQLiteDatabase {
+    private static let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+    private var handle: OpaquePointer?
+
+    init(url: URL) throws {
+        guard sqlite3_open_v2(url.path, &handle, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else {
+            let message = handle.map { String(cString: sqlite3_errmsg($0)) } ?? "unknown error"
+            sqlite3_close(handle)
+            throw SQLiteError(description: "Cannot open \(url.lastPathComponent): \(message)")
+        }
+        sqlite3_busy_timeout(handle, 3000)
+        _ = try rows("PRAGMA query_only = ON")
+    }
+
+    deinit {
+        sqlite3_close(handle)
+    }
+
+    func rows(_ sql: String, _ arguments: [SQLiteArgument] = []) throws -> [Row] {
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(handle, sql, -1, &statement, nil) == SQLITE_OK else {
+            throw SQLiteError(description: String(cString: sqlite3_errmsg(handle)))
+        }
+        defer { sqlite3_finalize(statement) }
+
+        for (offset, argument) in arguments.enumerated() {
+            let index = Int32(offset + 1)
+            switch argument {
+            case .text(let value): sqlite3_bind_text(statement, index, value, -1, Self.transient)
+            case .integer(let value): sqlite3_bind_int64(statement, index, Int64(value))
+            }
+        }
+
+        let columnCount = sqlite3_column_count(statement)
+        let columnNames = (0..<columnCount).map { String(cString: sqlite3_column_name(statement, $0)) }
+        var result: [Row] = []
+
+        while true {
+            let status = sqlite3_step(statement)
+            if status == SQLITE_DONE { break }
+            guard status == SQLITE_ROW else {
+                throw SQLiteError(description: String(cString: sqlite3_errmsg(handle)))
+            }
+            var values: [String: SQLiteValue] = [:]
+            for index in 0..<columnCount {
+                values[columnNames[Int(index)]] = Self.value(of: statement, at: index)
+            }
+            result.append(Row(values: values))
+        }
+        return result
+    }
+
+    private static func value(of statement: OpaquePointer?, at index: Int32) -> SQLiteValue {
+        switch sqlite3_column_type(statement, index) {
+        case SQLITE_INTEGER: .integer(Int(sqlite3_column_int64(statement, index)))
+        case SQLITE_FLOAT: .real(sqlite3_column_double(statement, index))
+        case SQLITE_TEXT: .text(String(cString: sqlite3_column_text(statement, index)))
+        default: .null
+        }
+    }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "goodnotes-reader",
+  "version": "0.1.0",
+  "description": "Read-only access to your Goodnotes notebooks on macOS. Unofficial, not affiliated with Goodnotes Ltd.",
+  "author": { "name": "Buttergipfeli" },
+  "repository": "https://github.com/Buttergipfeli/goodnotes-reader",
+  "license": "MIT"
+}
