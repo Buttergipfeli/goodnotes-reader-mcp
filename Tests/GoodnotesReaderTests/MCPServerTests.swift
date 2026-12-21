@@ -1,0 +1,89 @@
+import Foundation
+import Testing
+@testable import GoodnotesReader
+
+struct MCPServerTests {
+    let fixture: GoodnotesFixture
+
+    init() throws {
+        fixture = try GoodnotesFixture()
+    }
+
+    private func send(_ message: [String: Any], library: GoodnotesLibrary? = nil) throws -> [String: Any]? {
+        let body = try JSONSerialization.data(withJSONObject: message)
+        guard let response = MCPServer.handle(body, library: library) else { return nil }
+        return try #require(try JSONSerialization.jsonObject(with: response) as? [String: Any])
+    }
+
+    private func callTool(_ name: String, _ arguments: [String: Any], library: GoodnotesLibrary?) throws -> (text: String, isError: Bool) {
+        let response = try #require(try send(
+            ["jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": ["name": name, "arguments": arguments]],
+            library: library
+        ))
+        let result = try #require(response["result"] as? [String: Any])
+        let content = try #require((result["content"] as? [[String: Any]])?.first)
+        return (try #require(content["text"] as? String), try #require(result["isError"] as? Bool))
+    }
+
+    @Test func negotiatesProtocolVersion() throws {
+        let supported = try #require(try send(["jsonrpc": "2.0", "id": 1, "method": "initialize", "params": ["protocolVersion": "2025-06-18"]]))
+        let unknown = try #require(try send(["jsonrpc": "2.0", "id": "a", "method": "initialize", "params": ["protocolVersion": "1999-01-01"]]))
+
+        #expect((supported["result"] as? [String: Any])?["protocolVersion"] as? String == "2025-06-18")
+        #expect((unknown["result"] as? [String: Any])?["protocolVersion"] as? String == "2025-11-25")
+        #expect(unknown["id"] as? String == "a")
+    }
+
+    @Test func listsOnlyReadOnlyTools() throws {
+        let response = try #require(try send(["jsonrpc": "2.0", "id": 2, "method": "tools/list"]))
+        let tools = try #require((response["result"] as? [String: Any])?["tools"] as? [[String: Any]])
+
+        #expect(Set(tools.compactMap { $0["name"] as? String }) == ["search_notes", "read_notebook", "list_notebooks", "list_folders"])
+        #expect(tools.allSatisfy { ($0["annotations"] as? [String: Any])?["readOnlyHint"] as? Bool == true })
+    }
+
+    @Test func ignoresNotifications() throws {
+        #expect(try send(["jsonrpc": "2.0", "method": "notifications/initialized"]) == nil)
+    }
+
+    @Test func answersPing() throws {
+        let response = try #require(try send(["jsonrpc": "2.0", "id": 3, "method": "ping"]))
+
+        #expect(response["result"] is [String: Any])
+    }
+
+    @Test func rejectsUnknownMethodsAndInvalidJSON() throws {
+        let unknown = try #require(try send(["jsonrpc": "2.0", "id": 4, "method": "resources/list"]))
+        let invalid = try #require(MCPServer.handle(Data("not json".utf8), library: nil))
+        let parsed = try #require(try JSONSerialization.jsonObject(with: invalid) as? [String: Any])
+
+        #expect((unknown["error"] as? [String: Any])?["code"] as? Int == -32601)
+        #expect((parsed["error"] as? [String: Any])?["code"] as? Int == -32700)
+    }
+
+    @Test func explainsMissingFolderAccess() throws {
+        let result = try callTool("list_folders", [:], library: nil)
+
+        #expect(result.isError)
+        #expect(result.text.contains("Grant Read Access"))
+    }
+
+    @Test func callsLibraryTools() throws {
+        let search = try callTool("search_notes", ["query": "spaces"], library: fixture.library)
+        let read = try callTool("read_notebook", ["notebook_id": GoodnotesFixture.algebra, "start_page": 2, "end_page": 2], library: fixture.library)
+        let notebooks = try callTool("list_notebooks", ["name_contains": "Algebra", "limit": 500], library: fixture.library)
+        let folders = try callTool("list_folders", [:], library: fixture.library)
+
+        #expect(!search.isError && search.text.contains("Vector spaces"))
+        #expect(!read.isError && read.text.contains("## Page 2") && !read.text.contains("## Page 1"))
+        #expect(!notebooks.isError && notebooks.text.contains("Linear Algebra"))
+        #expect(!folders.isError && folders.text.contains("Uni / Math"))
+    }
+
+    @Test func reportsToolErrors() throws {
+        #expect(try callTool("search_notes", [:], library: fixture.library).isError)
+        #expect(try callTool("read_notebook", [:], library: fixture.library).isError)
+        #expect(try callTool("read_notebook", ["notebook_id": "missing"], library: fixture.library).isError)
+        #expect(try callTool("delete_everything", [:], library: fixture.library).isError)
+    }
+}

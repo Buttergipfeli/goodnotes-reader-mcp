@@ -63,7 +63,7 @@ enum CommandLineInterface {
         }
     }
 
-    private static func parse(_ arguments: [String]) -> (positional: [String], options: [String: String]) {
+    static func parse(_ arguments: [String]) -> (positional: [String], options: [String: String]) {
         var positional: [String] = []
         var options: [String: String] = [:]
         var iterator = arguments.makeIterator()
@@ -77,7 +77,7 @@ enum CommandLineInterface {
         return (positional, options)
     }
 
-    private static func integer(_ value: String?, default fallback: Int, in range: ClosedRange<Int>) -> Int {
+    static func integer(_ value: String?, default fallback: Int, in range: ClosedRange<Int>) -> Int {
         min(max(value.flatMap(Int.init) ?? fallback, range.lowerBound), range.upperBound)
     }
 

@@ -202,7 +202,7 @@ struct GoodnotesLibrary {
             .joined()
     }
 
-    private static func likePattern(_ text: String) -> String {
+    static func likePattern(_ text: String) -> String {
         let escaped = text
             .replacingOccurrences(of: "\\", with: "\\\\")
             .replacingOccurrences(of: "%", with: "\\%")
@@ -210,7 +210,7 @@ struct GoodnotesLibrary {
         return "%\(escaped)%"
     }
 
-    private static func snippet(of text: String, around query: String, radius: Int = 100) -> String {
+    static func snippet(of text: String, around query: String, radius: Int = 100) -> String {
         let flat = text.split(whereSeparator: \.isNewline).joined(separator: " ")
         guard let match = flat.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) else {
             return String(flat.prefix(radius * 2))
@@ -226,7 +226,7 @@ struct GoodnotesLibrary {
         return formatter
     }()
 
-    private static func format(_ timestamp: Double?) -> String {
+    static func format(_ timestamp: Double?) -> String {
         guard let timestamp, timestamp > 0 else { return "unknown" }
         let date = switch timestamp {
         case 1e11...: Date(timeIntervalSince1970: timestamp / 1000)

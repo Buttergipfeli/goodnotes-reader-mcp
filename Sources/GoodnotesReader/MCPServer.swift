@@ -64,7 +64,7 @@ enum MCPServer {
         return 0
     }
 
-    private static func handle(_ body: Data, library: GoodnotesLibrary?) -> Data? {
+    static func handle(_ body: Data, library: GoodnotesLibrary?) -> Data? {
         guard let message = try? JSONSerialization.jsonObject(with: body) as? [String: Any] else {
             return encode(error(id: NSNull(), code: -32700, message: "Parse error"))
         }

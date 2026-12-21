@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: swift --version
+      - name: Test
+        run: swift test
+      - name: Build release app bundle
+        run: |
+          swift build -c release
+          APP="$RUNNER_TEMP/GoodnotesReader.app"
+          mkdir -p "$APP/Contents/MacOS"
+          cp .build/release/GoodnotesReader "$APP/Contents/MacOS/GoodnotesReader"
+          cp Resources/Info.plist "$APP/Contents/Info.plist"
+          codesign --force --options runtime --sign - --entitlements Resources/GoodnotesReader.entitlements "$APP"
+          codesign --verify --strict "$APP"
