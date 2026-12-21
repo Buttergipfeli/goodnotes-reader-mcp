@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "goodnotes": {
+      "command": "${HOME}/Applications/GoodnotesReader.app/Contents/MacOS/GoodnotesReader",
+      "args": ["mcp"]
+    }
+  }
+}

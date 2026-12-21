@@ -7,12 +7,16 @@ enum CommandLineInterface {
       GoodnotesReader folders
       GoodnotesReader search QUERY [--limit N]
       GoodnotesReader read NOTEBOOK_ID [--from PAGE] [--to PAGE]
+      GoodnotesReader mcp    (MCP server over stdio)
     """
 
     static func run(_ arguments: [String]) -> Int32 {
         guard let command = arguments.first else {
             print(usage)
             return 0
+        }
+        if command == "mcp" {
+            return MCPServer.run()
         }
         let (positional, options) = parse(Array(arguments.dropFirst()))
 
