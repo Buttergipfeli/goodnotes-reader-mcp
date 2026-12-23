@@ -26,7 +26,8 @@ usage() {
   print
   print "Removes the \"$NAME\" MCP server from the chosen AI tools and, with \"app\", deletes"
   print "Goodnotes Reader itself. Without arguments you pick from a numbered list. \"all\""
-  print "selects every tool found on this Mac and the app. Edited JSON files keep a .bak copy."
+  print "selects every tool found on this Mac and the app. Edited JSON files keep a"
+  print ".goodnotes-reader.bak copy."
   print "Nothing else is touched, your Goodnotes notes stay as they are."
   print
   print_targets

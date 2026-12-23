@@ -45,7 +45,7 @@ To skip the list, name the tools: `install.sh all` or e.g. `install.sh claude-co
 | `windsurf` | `~/.codeium/windsurf/mcp_config.json` |
 | `devin` | `~/.config/devin/mcp_config.json` |
 
-Edited JSON files keep a `.bak` copy. Any other MCP client: add a stdio server with the command `~/Applications/GoodnotesReader.app/Contents/MacOS/GoodnotesReader` and the argument `mcp`.
+Before an edit, the previous JSON file is saved next to it as `<name>.goodnotes-reader.bak`, your own `.bak` files are never touched. Any other MCP client: add a stdio server with the command `~/Applications/GoodnotesReader.app/Contents/MacOS/GoodnotesReader` and the argument `mcp`.
 
 ## Update
 

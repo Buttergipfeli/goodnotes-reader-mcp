@@ -29,7 +29,7 @@ usage() {
   print "folder and registers its MCP server with the chosen AI tools. Without arguments you"
   print "pick the tools from a numbered list. \"all\" selects every tool found on this Mac."
   print -- "--app-only rebuilds the app and leaves the AI tools as they are."
-  print "Edited JSON files keep a .bak copy. Undo everything with uninstall.sh."
+  print "Edited JSON files keep a .goodnotes-reader.bak copy. Undo everything with uninstall.sh."
   print
   print_targets
 }

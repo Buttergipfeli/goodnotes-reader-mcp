@@ -42,7 +42,7 @@ if action == "remove":
 else:
     data.setdefault(root, {})[name] = json.loads(sys.argv[5])
 if exists:
-    shutil.copyfile(path, path + ".bak")
+    shutil.copyfile(path, path + ".goodnotes-reader.bak")
 os.makedirs(os.path.dirname(path), exist_ok=True)
 with open(path, "w") as f:
     json.dump(data, f, indent=2)
