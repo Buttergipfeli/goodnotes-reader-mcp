@@ -84,3 +84,22 @@ jobs:
           get --app-only | grep -q "the installation is not finished"
           echo damaged >> "$RUNNER_TEMP/releases/latest/download/goodnotes-reader-mcp.tar.gz"
           get --app-only | grep -q "download is damaged"
+      - name: Build and install the app from a git clone
+        run: |
+          export HOME="$RUNNER_TEMP/developer"
+          app="$HOME/Applications/GoodnotesReader.app"
+          log="$RUNNER_TEMP/clone-install.log"
+          git clone -q "$PWD" "$HOME/clone"
+          cd "$HOME/clone"
+          DEVELOPER_DIR=/nonexistent ./install.sh --app-only | tee "$log"
+          grep -q "xcode-select --install" "$log"
+          test ! -e "$app"
+          PATH="$RUNNER_TEMP/fake:$PATH" ./install.sh --app-only | tee "$log"
+          grep -q "Building Goodnotes Reader" "$log"
+          grep -q "the installation is not finished" "$log"
+          codesign --verify --strict "$app"
+          test "$(plutil -extract GoodnotesReaderSource raw "$app/Contents/Info.plist")" = "$PWD"
+          test "$("$app/Contents/MacOS/GoodnotesReader" --help | head -1)" = "Usage:"
+          ./uninstall.sh all | tee "$log"
+          grep -q "You can delete ~/clone now" "$log"
+          test ! -e "$app" && test -e install.sh
