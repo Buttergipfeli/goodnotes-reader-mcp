@@ -7,7 +7,7 @@
 	<key>CFBundleExecutable</key>
 	<string>GoodnotesReader</string>
 	<key>CFBundleIdentifier</key>
-	<string>io.github.buttergipfeli.goodnotes-reader</string>
+	<string>io.github.buttergipfeli.goodnotes-reader-mcp</string>
 	<key>CFBundleName</key>
 	<string>Goodnotes Reader</string>
 	<key>CFBundlePackageType</key>

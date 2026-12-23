@@ -1,10 +1,10 @@
 {
-  "name": "goodnotes-reader",
+  "name": "goodnotes-reader-mcp",
   "description": "MCP server for Goodnotes on Mac. Read-only and unofficial.",
   "owner": { "name": "Buttergipfeli" },
   "plugins": [
     {
-      "name": "goodnotes-reader",
+      "name": "goodnotes-reader-mcp",
       "source": "./plugin",
       "description": "MCP server for Goodnotes on Mac: search, read and see your notebooks. Read-only and unofficial."
     }

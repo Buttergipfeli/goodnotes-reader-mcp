@@ -43,7 +43,7 @@ To skip the list, name the tools: `install.sh all` or e.g. `install.sh claude co
 
 | Tool | Covers | What the script changes |
 | --- | --- | --- |
-| `claude` | Claude desktop app (Chat and Code) and Claude Code in the terminal | App: `~/Library/Application Support/Claude/claude_desktop_config.json`. Terminal: `claude plugin marketplace add` (this folder) and `claude plugin install goodnotes-reader@goodnotes-reader` |
+| `claude` | Claude desktop app (Chat and Code) and Claude Code in the terminal | App: `~/Library/Application Support/Claude/claude_desktop_config.json`. Terminal: `claude plugin marketplace add` (this folder) and `claude plugin install goodnotes-reader-mcp@goodnotes-reader-mcp` |
 | `codex` | Codex in the ChatGPT desktop app, Codex CLI and the IDE extension | `codex mcp add` (`~/.codex/config.toml`) |
 | `gemini` | Gemini CLI | `gemini mcp add -s user` |
 | `antigravity` | Antigravity app and CLI | `~/.gemini/config/mcp_config.json` |
@@ -53,7 +53,7 @@ To skip the list, name the tools: `install.sh all` or e.g. `install.sh claude co
 | `windsurf` | Windsurf | `~/.codeium/windsurf/mcp_config.json` |
 | `devin` | Devin Desktop | `~/.config/devin/mcp_config.json` |
 
-Before an edit, the previous JSON file is saved next to it as `<name>.goodnotes-reader.bak`, your own `.bak` files are never touched.
+Before an edit, the previous JSON file is saved next to it as `<name>.goodnotes-reader-mcp.bak`, your own `.bak` files are never touched.
 
 ### Other AI tools
 
@@ -68,7 +68,7 @@ Then add this to the tool's MCP settings and replace `YOUR_NAME` with your macOS
 ```json
 {
   "mcpServers": {
-    "goodnotes-reader": {
+    "goodnotes-reader-mcp": {
       "command": "/Users/YOUR_NAME/Applications/GoodnotesReader.app/Contents/MacOS/GoodnotesReader",
       "args": ["mcp"]
     }

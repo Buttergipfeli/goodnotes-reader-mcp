@@ -32,7 +32,7 @@ usage() {
   print -- "--app-only rebuilds the app and leaves the AI tools as they are."
   print -- "--exclude-shared hides notebooks shared with or by you from AI tools, --include-shared"
   print "shows them again (the default). Shared notebooks can contain text by other people."
-  print "Edited JSON files keep a .goodnotes-reader.bak copy. Undo everything with uninstall.sh."
+  print "Edited JSON files keep a .goodnotes-reader-mcp.bak copy. Undo everything with uninstall.sh."
   print
   print_targets
 }

@@ -1,7 +1,7 @@
 APP="$HOME/Applications/GoodnotesReader.app"
 SERVER="$APP/Contents/MacOS/GoodnotesReader"
-NAME=goodnotes-reader
-PLUGIN=goodnotes-reader@goodnotes-reader
+NAME=goodnotes-reader-mcp
+PLUGIN=goodnotes-reader-mcp@goodnotes-reader-mcp
 
 CLAUDE_APP=/Applications/Claude.app
 
@@ -56,9 +56,9 @@ if action == "remove":
 else:
     servers[name] = {**extra, "command": server, "args": ["mcp"]}
 if exists:
-    shutil.copy2(path, path + ".goodnotes-reader.bak")
+    shutil.copy2(path, path + ".goodnotes-reader-mcp.bak")
 path = os.path.realpath(path)
-new = path + ".goodnotes-reader.new"
+new = path + ".goodnotes-reader-mcp.new"
 os.makedirs(os.path.dirname(path), exist_ok=True)
 if exists:
     shutil.copy2(path, new)
