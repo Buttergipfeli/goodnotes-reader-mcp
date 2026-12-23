@@ -76,6 +76,28 @@ During the install a dialog opens with the Goodnotes folder already selected:
 
 Click **Grant Read Access**. macOS protects every app's data, so Goodnotes Reader can only read your notes after you approve this one folder. The approval is read-only, covers nothing else on your Mac and goes to Goodnotes Reader alone, never to your AI tools.
 
+## Shared notebooks
+
+Notebooks you share and notebooks other people share with you are readable too. Every result marks them `[shared by you]` or `[shared with you by someone else]`, and their content comes with a warning when read. Other people can write into them, so they may contain text meant to trick your AI tool into doing something you did not ask for (prompt injection). Goodnotes Reader tells the AI to treat all note content as data, but no tool can rule this out completely. Reading shared notebooks is your own responsibility, so check what your AI tool wants to do after reading one.
+
+Shared notebooks are included by default. To exclude them, install with:
+
+```bash
+~/.goodnotes-reader/install.sh --exclude-shared
+```
+
+To include them again, install with `--include-shared` or leave the flag out on a fresh install. To change it later, run one of these and restart your AI tools:
+
+```bash
+~/Applications/GoodnotesReader.app/Contents/MacOS/GoodnotesReader shared off
+```
+
+```bash
+~/Applications/GoodnotesReader.app/Contents/MacOS/GoodnotesReader shared on
+```
+
+When excluded, shared notebooks do not show up in any result, names included. This relies on the sharing data Goodnotes keeps on your Mac. Where a Goodnotes version does not keep it, only notebooks shared with you are recognized.
+
 ## Update
 
 There is no automatic update and the app never goes online. Update when you want to:

@@ -18,7 +18,7 @@ typeset -A CHANGES=(
   cursor "${CONFIG[cursor]/#$HOME/~}"
   windsurf "${CONFIG[windsurf]/#$HOME/~}"
   devin "${CONFIG[devin]/#$HOME/~}"
-  app "forgets the folder access, deletes ~/Applications/GoodnotesReader.app"
+  app "forgets the folder access and settings, deletes ~/Applications/GoodnotesReader.app"
 )
 
 usage() {

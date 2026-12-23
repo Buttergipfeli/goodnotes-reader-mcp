@@ -7,8 +7,9 @@ enum CommandLineInterface {
       GoodnotesReader folders
       GoodnotesReader search QUERY... [--limit N]
       GoodnotesReader read NOTEBOOK_ID [--from PAGE] [--to PAGE]
-      GoodnotesReader mcp       (MCP server over stdio)
-      GoodnotesReader revoke    (forget the folder access)
+      GoodnotesReader shared [on|off]   (read shared notebooks or exclude them, default on)
+      GoodnotesReader mcp               (MCP server over stdio)
+      GoodnotesReader revoke            (forget the folder access and settings)
     """
     private static let libraryCommands: Set = ["notebooks", "folders", "search", "read"]
 
@@ -19,6 +20,22 @@ enum CommandLineInterface {
             return MCPServer.run()
         case "revoke":
             FolderAccess.revoke()
+            Settings.reset()
+            return 0
+        case "shared":
+            guard arguments.count <= 2 else {
+                fail(usage)
+                return 64
+            }
+            switch arguments.dropFirst().first {
+            case nil: break
+            case "on": Settings.includeShared = true
+            case "off": Settings.includeShared = false
+            default:
+                fail(usage)
+                return 64
+            }
+            print("Shared notebooks are \(Settings.includeShared ? "included" : "excluded").")
             return 0
         case "help", "-h", "--help":
             print(usage)
@@ -36,7 +53,7 @@ enum CommandLineInterface {
             fail("No access to the Goodnotes folder. Open GoodnotesReader.app once and choose the Goodnotes Databases folder.")
             return 2
         }
-        let library = GoodnotesLibrary(folder: folder)
+        let library = GoodnotesLibrary(folder: folder, includeShared: Settings.includeShared)
 
         do {
             switch command {

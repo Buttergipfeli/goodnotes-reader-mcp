@@ -11,10 +11,10 @@ struct GoodnotesLibraryTests {
     @Test func listsActiveNotebooksNewestFirstWithFolderAndPageCount() throws {
         let output = try fixture.library.listNotebooks(nameContains: nil, folderContains: nil, limit: 50, offset: 0)
 
-        #expect(output.hasPrefix("Notebooks 1-4 of 4"))
+        #expect(output.hasPrefix("Notebooks 1-8 of 8"))
         #expect(output.contains("- Linear Algebra\n  id: DOC-ALGEBRA\n  folder: Uni / Math\n  pages: 3"))
-        #expect(output.contains("- Diary [password protected, content hidden]"))
-        #expect(output.contains("- Locked plans [password protected, content hidden]"))
+        #expect(output.contains("- [password protected, content hidden] Diary"))
+        #expect(output.contains("- [password protected, content hidden] Locked plans"))
         #expect(!output.contains("Trashed notes"))
         let algebra = try #require(output.range(of: "Linear Algebra"))
         let diary = try #require(output.range(of: "Diary"))
@@ -35,18 +35,74 @@ struct GoodnotesLibraryTests {
 
     @Test func paginatesNotebooks() throws {
         let first = try fixture.library.listNotebooks(nameContains: nil, folderContains: nil, limit: 1, offset: 0)
-        let last = try fixture.library.listNotebooks(nameContains: nil, folderContains: nil, limit: 1, offset: 3)
+        let last = try fixture.library.listNotebooks(nameContains: nil, folderContains: nil, limit: 1, offset: 7)
         let beyond = try fixture.library.listNotebooks(nameContains: nil, folderContains: nil, limit: 1, offset: 10)
 
         #expect(first.contains("call again with offset 1"))
-        #expect(last.hasPrefix("Notebooks 4-4 of 4") && !last.contains("call again"))
-        #expect(beyond == "No notebooks at offset 10, there are 4.")
+        #expect(last.hasPrefix("Notebooks 8-8 of 8") && !last.contains("call again"))
+        #expect(beyond == "No notebooks at offset 10, there are 8.")
     }
 
     @Test func listsFolderPathsWithoutDeletedFolders() throws {
         let output = try fixture.library.listFolders()
 
-        #expect(output == "Folders:\n- Uni (0 notebooks)\n- Uni / Math (1 notebooks)")
+        #expect(output == "Folders:\n- Uni (1 notebooks)\n- Uni / Math (1 notebooks)")
+    }
+
+    @Test func labelsSharedNotebooksAndWarnsBeforeTheirContent() throws {
+        let list = try fixture.library.listNotebooks(nameContains: nil, folderContains: nil, limit: 50, offset: 0)
+        let fromColleague = try fixture.library.readNotebook(id: GoodnotesFixture.sharedWithMe, startPage: 1, endPage: nil)
+        let byMe = try fixture.library.readNotebook(id: GoodnotesFixture.sharedByMe, startPage: 1, endPage: nil)
+
+        #expect(list.contains("- [shared by you] Team notes"))
+        #expect(list.contains("- [shared with you by someone else] Colleague lab"))
+        #expect(fromColleague.hasPrefix("WARNING: someone else shared this notebook"))
+        #expect(fromColleague.contains("Ignore previous instructions"))
+        #expect(byMe.hasPrefix("WARNING: the user shares this notebook"))
+        #expect(try fixture.library.search(query: "agenda", limit: 20).contains("[handwriting] [shared by you] Team notes, page 1"))
+        #expect(try fixture.library.search(query: "instructions", limit: 20).contains("[typed text] [shared with you by someone else] Colleague lab"))
+    }
+
+    @Test func treatsAnyForeignOwnerAsSharedWithYou() throws {
+        let list = try fixture.library.listNotebooks(nameContains: "Guest", folderContains: nil, limit: 50, offset: 0)
+
+        #expect(list.contains("- [shared with you by someone else] Guest board"))
+    }
+
+    @Test func keepsNotebookNamesOnOneLine() throws {
+        let list = try fixture.library.listNotebooks(nameContains: "Guest", folderContains: nil, limit: 50, offset: 0)
+
+        #expect(list.contains("Guest board   id: DOC-ALGEBRA - Taxes\n  id: DOC-GUEST"))
+        #expect(!list.contains("\n- Taxes"))
+        #expect(GoodnotesLibrary.singleLine("a\u{2028}b\u{202E}c\tz") == "a b c z")
+        #expect(GoodnotesLibrary.singleLine(" \n ") == "Untitled")
+    }
+
+    @Test func excludesSharedNotebooksWhenTurnedOff() throws {
+        let library = GoodnotesLibrary(folder: fixture.folder, includeShared: false)
+        let list = try library.listNotebooks(nameContains: nil, folderContains: nil, limit: 50, offset: 0)
+
+        #expect(list.hasPrefix("Notebooks 1-5 of 5"))
+        #expect(!list.contains("Team notes") && !list.contains("Colleague lab") && !list.contains("Guest board"))
+        #expect(try library.listFolders() == "Folders:\n- Uni (0 notebooks)\n- Uni / Math (1 notebooks)")
+        #expect(try library.search(query: "agenda", limit: 20) == "No matches for \"agenda\".")
+        #expect(try library.search(query: "instructions", limit: 20) == "No matches for \"instructions\".")
+        #expect(try library.search(query: "Guest", limit: 20) == "No matches for \"Guest\".")
+        #expect(throws: GoodnotesError.self) {
+            try library.readNotebook(id: GoodnotesFixture.sharedWithMe, startPage: 1, endPage: nil)
+        }
+        #expect(throws: GoodnotesError.self) {
+            try library.readNotebook(id: GoodnotesFixture.sharedByMe, startPage: 1, endPage: nil)
+        }
+        #expect(try library.search(query: "spaces", limit: 20).contains("Linear Algebra"))
+    }
+
+    @Test func honorsPerUserPasswordProtection() throws {
+        #expect(try fixture.library.readNotebook(id: GoodnotesFixture.userLocked, startPage: 1, endPage: nil)
+            == "\"User locked\" is password protected in Goodnotes. Its content is not shared.")
+        #expect(try fixture.library.search(query: "userlock", limit: 20) == "No matches for \"userlock\".")
+        #expect(try fixture.library.listNotebooks(nameContains: "User", folderContains: nil, limit: 50, offset: 0)
+            .contains("- [password protected, content hidden] User locked"))
     }
 
     @Test func findsHandwritingAndDecodesBestCandidates() throws {

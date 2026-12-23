@@ -19,6 +19,8 @@ struct CommandLineInterfaceTests {
     @Test func answersHelpAndRejectsUnknownCommandsWithoutFolderAccess() {
         #expect(CommandLineInterface.run(["--help"]) == 0)
         #expect(CommandLineInterface.run(["delete"]) == 64)
+        #expect(CommandLineInterface.run(["shared", "maybe"]) == 64)
+        #expect(CommandLineInterface.run(["shared", "on", "off"]) == 64)
     }
 
     @Test(arguments: [

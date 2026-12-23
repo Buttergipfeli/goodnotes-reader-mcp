@@ -23,12 +23,14 @@ typeset -A CHANGES=(
 )
 
 usage() {
-  print "Usage: install.sh [all | TARGET... | --app-only]"
+  print "Usage: install.sh [all | TARGET... | --app-only] [--exclude-shared | --include-shared]"
   print
   print "Installs Goodnotes Reader to ~/Applications, asks for read access to the Goodnotes"
   print "folder and registers its MCP server with the chosen AI tools. Without arguments you"
   print "pick the tools from a numbered list. \"all\" selects every tool found on this Mac."
   print -- "--app-only rebuilds the app and leaves the AI tools as they are."
+  print -- "--exclude-shared hides notebooks shared with or by you from AI tools, --include-shared"
+  print "shows them again (the default). Shared notebooks can contain text by other people."
   print "Edited JSON files keep a .goodnotes-reader.bak copy. Undo everything with uninstall.sh."
   print
   print_targets
@@ -75,9 +77,26 @@ grant_access() {
   "$SERVER" folders >/dev/null 2>&1 || { print "No access to the Goodnotes folder. Run install.sh again."; exit 1 }
 }
 
+apply_shared_setting() {
+  [[ -n $shared ]] || return 0
+  "$SERVER" shared $shared
+}
+
+shared=""
+arguments=()
+for argument in "$@"; do
+  case $argument in
+    --exclude-shared) shared=off ;;
+    --include-shared) shared=on ;;
+    *) arguments+=("$argument") ;;
+  esac
+done
+set -- "${arguments[@]}"
+
 if [[ ${1:-} == --app-only ]]; then
   install_app
   grant_access
+  apply_shared_setting
   step "Done. Goodnotes Reader $(plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist") is installed, restart your AI tools."
   exit 0
 fi
@@ -85,6 +104,7 @@ fi
 parse_arguments "$@"
 install_app
 grant_access
+apply_shared_setting
 (( $# )) || choose_targets "Register Goodnotes Reader with which AI tools?"
 
 if (( ${#selected} )); then

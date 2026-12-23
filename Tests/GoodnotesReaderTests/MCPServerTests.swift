@@ -114,14 +114,15 @@ struct MCPServerTests {
     }
 
     @Test func pointsToScriptsInTheInstallFolder() {
-        let known = MCPServer.installationInfo(source: "/Users/me/my tools/goodnotes-reader")
-        let quoted = MCPServer.installationInfo(source: "/Users/me/it's here")
-        let unknown = MCPServer.installationInfo(source: nil)
+        let known = MCPServer.installationInfo(source: "/Users/me/my tools/goodnotes-reader", includeShared: true)
+        let quoted = MCPServer.installationInfo(source: "/Users/me/it's here", includeShared: true)
+        let unknown = MCPServer.installationInfo(source: nil, includeShared: false)
 
         #expect(known.contains("'/Users/me/my tools/goodnotes-reader'/update.sh"))
         #expect(known.contains("'/Users/me/my tools/goodnotes-reader'/uninstall.sh all"))
+        #expect(known.contains("Shared notebooks are included.") && known.contains("GoodnotesReader shared off"))
         #expect(quoted.contains("'/Users/me/it'\\''s here'/update.sh"))
-        #expect(unknown.contains(MCPServer.repository))
+        #expect(unknown.contains(MCPServer.repository) && unknown.contains("Shared notebooks are excluded."))
     }
 
     @Test func callsLibraryTools() throws {
