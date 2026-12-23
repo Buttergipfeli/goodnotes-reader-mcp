@@ -12,7 +12,7 @@ typeset -A CHANGES=(
   codex "codex mcp remove (~/.codex/config.toml)"
   gemini "gemini mcp remove -s user (~/.gemini/settings.json)"
   antigravity "${CONFIG[antigravity]/#$HOME/~}"
-  opencode "${CONFIG[opencode]/#$HOME/~}"
+  opencode "${${CONFIG[opencode]:h}/#$HOME/~}"
   vscode "${CONFIG[vscode]/#$HOME/~}"
   cursor "${CONFIG[cursor]/#$HOME/~}"
   windsurf "${CONFIG[windsurf]/#$HOME/~}"

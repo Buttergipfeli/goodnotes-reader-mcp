@@ -16,7 +16,7 @@ typeset -A CHANGES=(
   codex "codex mcp add (~/.codex/config.toml)"
   gemini "gemini mcp add -s user (~/.gemini/settings.json)"
   antigravity "${CONFIG[antigravity]/#$HOME/~}"
-  opencode "opencode mcp add (${CONFIG[opencode]/#$HOME/~})"
+  opencode "opencode mcp add (${${CONFIG[opencode]:h}/#$HOME/~})"
   vscode "code --add-mcp (${CONFIG[vscode]/#$HOME/~})"
   cursor "${CONFIG[cursor]/#$HOME/~}"
   windsurf "${CONFIG[windsurf]/#$HOME/~}"
