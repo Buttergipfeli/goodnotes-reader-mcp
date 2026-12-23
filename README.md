@@ -226,6 +226,7 @@ Then add this to the tool's MCP settings and replace `YOUR_NAME` with the output
 
 - **Read-only, one folder, no network.** The app runs in the macOS sandbox. It can only read the Goodnotes folder you approve, `~/Library/Containers/com.goodnotesapp.x/Data`. Your AI tools never get access to that folder, only to what the app answers. The app saves no copies of your notes, but your AI tools keep them in their chat history.
 - **Never sent:** content of password-protected notebooks, anything in the trash, and shared notebooks if you hide them. Shared notebooks are recognized by the sharing data that Goodnotes keeps on your Mac.
+- **Covered is not hidden.** If you put an image or a drawing over something in a PDF, your AI tools can still read what is underneath, for example a password. To keep a notebook private, protect it with a password in Goodnotes.
 - **Prompt injection.** Text by other people, in shared notebooks or imported PDFs, can try to make your AI tool do something you did not ask for. Goodnotes Reader marks all note content as data and warns about shared notebooks. That lowers the risk but cannot rule it out, so keep your AI tool's confirmation prompts on.
 - **Ready-made app.** GitHub builds it from this code for every release, the installer checks its checksum. It is not notarized by Apple. Verify its origin with `gh attestation verify goodnotes-reader-mcp.tar.gz -R Buttergipfeli/goodnotes-reader-mcp`.
 
