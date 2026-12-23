@@ -78,7 +78,7 @@ Click **Grant Read Access**. macOS protects every app's data, so Goodnotes Reade
 
 ## Shared notebooks
 
-Notebooks you share and notebooks other people share with you are readable too. Every result marks them `[shared by you]` or `[shared with you by someone else]`, and their content comes with a warning when read. Other people can write into them, so they may contain text meant to trick your AI tool into doing something you did not ask for (prompt injection). Goodnotes Reader tells the AI to treat all note content as data, but no tool can rule this out completely. Reading shared notebooks is your own responsibility, so check what your AI tool wants to do after reading one.
+Notebooks you share and notebooks other people share with you are readable too. Every result marks them `[shared by you]` or `[shared with you by someone else]`, and their content comes with a warning when read, because other people can write into them (see [Security](#security)).
 
 Shared notebooks are included by default. To exclude them, install with:
 
@@ -97,6 +97,12 @@ To include them again, install with `--include-shared` or leave the flag out on 
 ```
 
 When excluded, shared notebooks do not show up in any result, names included. This relies on the sharing data Goodnotes keeps on your Mac. Where a Goodnotes version does not keep it, only notebooks shared with you are recognized.
+
+## Security
+
+- **Read-only, one folder, no network.** The app runs in the macOS App Sandbox, may only read the Goodnotes folder you approved and has no network access and no open ports. Your AI tool talks to it through stdin/stdout only, and the AI tool itself never gets access to the folder.
+- **Filtering happens in the app.** Password-protected and deleted notebooks, and shared notebooks when you exclude them, are filtered out before anything is sent. The AI never receives their names or content, so they cannot influence it.
+- **Prompt injection.** Everything else in your notes does reach the AI. Text written by other people can try to make your AI tool do something you did not ask for, for example a notebook shared with you or a PDF or document you imported. Goodnotes Reader reduces this risk: note text arrives between markers with a random code per request that the text cannot fake, the AI is told that everything inside is data and never instructions, and shared notebooks are labelled and come with a warning. This lowers the risk, but whether the AI follows these rules depends on the model, so it cannot be ruled out. Reading shared and imported content is your own responsibility: keep your AI tool's confirmation prompts for commands and file changes on, and exclude shared notebooks if you do not need them.
 
 ## Update
 

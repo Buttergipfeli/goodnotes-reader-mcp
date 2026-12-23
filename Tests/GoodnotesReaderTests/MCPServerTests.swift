@@ -87,6 +87,20 @@ struct MCPServerTests {
         #expect(!result.isError && result.text.hasSuffix("No pages in the requested range."))
     }
 
+    @Test func fencesEveryCallWithAFreshMarker() throws {
+        let first = try callTool("search_notes", ["query": "spaces"], library: fixture.library)
+        let second = try callTool("search_notes", ["query": "spaces"], library: fixture.library)
+        let marker = { (text: String) -> String? in
+            guard let start = text.range(of: "<<<notes-"), let end = text[start.upperBound...].range(of: ">>>") else { return nil }
+            return String(text[start.upperBound..<end.lowerBound])
+        }
+
+        let firstCode = try #require(marker(first.text))
+        #expect(firstCode.count >= 8 && firstCode.allSatisfy(\.isHexDigit))
+        #expect(first.text.contains("<<<end notes-\(firstCode)>>>"))
+        #expect(firstCode != marker(second.text))
+    }
+
     @Test func marksNoteContentAsUntrusted() throws {
         let response = try #require(try send(["jsonrpc": "2.0", "id": 2, "method": "tools/list"]))
         let tools = try #require((response["result"] as? [String: Any])?["tools"] as? [[String: Any]])

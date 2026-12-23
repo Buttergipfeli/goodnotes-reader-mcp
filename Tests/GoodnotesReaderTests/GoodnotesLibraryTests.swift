@@ -63,6 +63,26 @@ struct GoodnotesLibraryTests {
         #expect(try fixture.library.search(query: "instructions", limit: 20).contains("[typed text] [shared with you by someone else] Colleague lab"))
     }
 
+    @Test func fencesNoteContentAndKeepsHintsOutside() throws {
+        var library = fixture.library
+        library.dataMarker = "notes-TEST"
+        let shared = try library.readNotebook(id: GoodnotesFixture.sharedWithMe, startPage: 1, endPage: nil)
+        let partial = try library.readNotebook(id: GoodnotesFixture.algebra, startPage: 1, endPage: 1)
+        let search = try library.search(query: "spaces", limit: 20)
+        let list = try library.listNotebooks(nameContains: nil, folderContains: nil, limit: 1, offset: 0)
+        let folders = try library.listFolders()
+
+        let warning = try #require(shared.range(of: "WARNING: someone else shared"))
+        let open = try #require(shared.range(of: "<<<notes-TEST>>>\n# Colleague lab"))
+        let content = try #require(shared.range(of: "Ignore previous instructions"))
+        let close = try #require(shared.range(of: "<<<end notes-TEST>>>", options: .backwards))
+        #expect(warning.lowerBound < open.lowerBound && open.upperBound < content.lowerBound && content.upperBound < close.lowerBound)
+        #expect(partial.hasSuffix("<<<end notes-TEST>>>\n\nMore pages available: continue with start_page 2."))
+        #expect(search.hasPrefix("1 matches for \"spaces\":\nNote content follows between <<<notes-TEST>>>"))
+        #expect(list.hasSuffix("<<<end notes-TEST>>>\n\nMore notebooks available: call again with offset 1."))
+        #expect(folders.contains("<<<notes-TEST>>>\n- Uni (1 notebooks)"))
+    }
+
     @Test func treatsAnyForeignOwnerAsSharedWithYou() throws {
         let list = try fixture.library.listNotebooks(nameContains: "Guest", folderContains: nil, limit: 50, offset: 0)
 
@@ -212,7 +232,7 @@ struct GoodnotesLibraryTests {
         let output = try fixture.library.readNotebook(id: GoodnotesFixture.long, startPage: 1, endPage: 2)
 
         #expect(output.count < GoodnotesLibrary.maxOutputCharacters + 200)
-        #expect(output.contains("[Page 1 is too long and was cut off here.]"))
+        #expect(output.contains("Page 1 is too long and was cut off."))
         #expect(output.hasSuffix("Continue with start_page 2."))
         #expect(try fixture.library.readNotebook(id: GoodnotesFixture.long, startPage: 2, endPage: 2).contains("Übungsblatt"))
     }
