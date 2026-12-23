@@ -25,10 +25,10 @@ Requires a Mac with Apple silicon, [Goodnotes for Mac](https://apps.apple.com/ap
 
 Claude, Codex, Gemini CLI, Antigravity, OpenCode, VS Code (Copilot), Cursor, Windsurf and Devin Desktop. One entry covers the desktop app and the terminal version of a tool.
 
-Recommended, installs into `~/.goodnotes-reader`:
+Recommended, installs into `~/.goodnotes-reader-mcp`:
 
 ```bash
-git clone https://github.com/Buttergipfeli/goodnotes-reader-mcp ~/.goodnotes-reader && ~/.goodnotes-reader/install.sh
+git clone https://github.com/Buttergipfeli/goodnotes-reader-mcp ~/.goodnotes-reader-mcp && ~/.goodnotes-reader-mcp/install.sh
 ```
 
 Custom folder, replace `/your/folder`:
@@ -60,7 +60,7 @@ Before an edit, the previous JSON file is saved next to it as `<name>.goodnotes-
 Any other tool that supports MCP. First install only the app:
 
 ```bash
-git clone https://github.com/Buttergipfeli/goodnotes-reader-mcp ~/.goodnotes-reader && ~/.goodnotes-reader/install.sh --app-only
+git clone https://github.com/Buttergipfeli/goodnotes-reader-mcp ~/.goodnotes-reader-mcp && ~/.goodnotes-reader-mcp/install.sh --app-only
 ```
 
 Then add this to the tool's MCP settings and replace `YOUR_NAME` with your macOS user name (`whoami` prints it). Most tools keep them in a JSON file, the tool's docs say where:
@@ -95,7 +95,7 @@ Notebooks you share and notebooks other people share with you are readable too. 
 Shared notebooks are included by default. To exclude them, install with:
 
 ```bash
-~/.goodnotes-reader/install.sh --exclude-shared
+~/.goodnotes-reader-mcp/install.sh --exclude-shared
 ```
 
 To include them again, install with `--include-shared` or leave the flag out on a fresh install. To change it later, run one of these and restart your AI tools:
@@ -130,7 +130,7 @@ Two things look slightly different from Goodnotes: pencil strokes are smooth ins
 There is no automatic update and the app never goes online. Update when you want to:
 
 ```bash
-~/.goodnotes-reader/update.sh
+~/.goodnotes-reader-mcp/update.sh
 ```
 
 This installs the latest [release](https://github.com/Buttergipfeli/goodnotes-reader-mcp/releases). To pin a release, name it: `update.sh v0.3.0`. `update.sh --help` lists all releases.
@@ -142,7 +142,7 @@ Or just ask your AI tool to "update Goodnotes Reader" (or uninstall it). The ser
 Recommended folder:
 
 ```bash
-~/.goodnotes-reader/uninstall.sh
+~/.goodnotes-reader-mcp/uninstall.sh
 ```
 
 Custom folder:
