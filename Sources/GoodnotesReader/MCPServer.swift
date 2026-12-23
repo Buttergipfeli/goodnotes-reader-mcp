@@ -38,7 +38,7 @@ enum MCPServer {
         ],
         [
             "name": "view_pages",
-            "description": "See pages of a Goodnotes notebook as images, as they look in Goodnotes: PDF or paper background, handwriting, highlights, drawings, text boxes, sticky notes and inserted images. Slower and larger than text, so first find the relevant pages with search_notes or read_notebook, then view only those. Use it when figures, formulas, layout, colors, drawings or handwriting matter or when the text is unclear or empty. View all pages of a notebook only when the user asks for everything, and never go through the whole library. At most \(GoodnotesLibrary.maxPagesPerView) pages per call. \(untrustedContent)",
+            "description": "See pages of a Goodnotes notebook as images, as they look in Goodnotes: PDF or paper background, handwriting, highlights, drawings, text boxes, sticky notes and inserted images. Slower and larger than text, so first find the relevant pages with search_notes or read_notebook, then view only those. Use it when figures, formulas, layout, colors, drawings or handwriting matter or when the text is unclear or empty. View all pages of a notebook only when the user asks for everything, and never go through the whole library. At most \(GoodnotesLibrary.maxPagesPerView) pages per call. \(exportAdvice) \(untrustedContent)",
             "inputSchema": [
                 "type": "object",
                 "properties": [
@@ -85,6 +85,12 @@ enum MCPServer {
         ],
     ]
     private static let toolNames = Set(tools.compactMap { $0["name"] as? String })
+
+    private static let exportAdvice = """
+    The images are for you to look at, nothing is saved. Do not save copies on your own. Only when the user asks for a file \
+    or an export, run ~/Applications/GoodnotesReader.app/Contents/MacOS/GoodnotesReader page NOTEBOOK_ID PAGE > FILE.png \
+    for each page, outside any command sandbox and into the folder the user wants (add --annotations off for the original page).
+    """
 
     static let repository = "https://github.com/Buttergipfeli/goodnotes-reader-mcp"
 

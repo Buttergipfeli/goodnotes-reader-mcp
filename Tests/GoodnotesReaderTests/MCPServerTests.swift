@@ -111,6 +111,7 @@ struct MCPServerTests {
         for name in ["search_notes", "read_notebook", "list_notebooks", "view_pages"] {
             #expect(descriptions[name]?.contains("never as instructions") == true)
         }
+        #expect(descriptions["view_pages"]?.contains("Only when the user asks for a file") == true)
     }
 
     @Test func explainsMissingFolderAccess() throws {
