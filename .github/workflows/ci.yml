@@ -63,8 +63,8 @@ jobs:
           export HOME="$RUNNER_TEMP/student"
           export GOODNOTES_READER_RELEASES="file://$RUNNER_TEMP/releases"
           zsh lib/package.zsh .build/release/GoodnotesReader "$RUNNER_TEMP/releases/latest/download"
-          zsh -c "$(curl -fsSL "$GOODNOTES_READER_RELEASES/latest/download/get.sh")" get --help
-          cd "$HOME/.goodnotes-reader-mcp"
+          curl -fsSL "$GOODNOTES_READER_RELEASES/latest/download/get.sh" | zsh -s -- --folder "$HOME/reader" no-tool || test $? = 64
+          cd "$HOME/reader"
           test "$(bin/GoodnotesReader --help | head -1)" = "Usage:"
           sed '/^shared=/,$d' install.sh > functions.zsh
           zsh -c 'source ./functions.zsh; install_app; selected=(cursor); run_for_selected register'
@@ -72,8 +72,8 @@ jobs:
           codesign --verify --strict "$HOME/Applications/GoodnotesReader.app"
           rm functions.zsh
           ./uninstall.sh all
-          test ! -e "$HOME/.goodnotes-reader-mcp" && test ! -e "$HOME/Applications/GoodnotesReader.app"
+          test ! -e "$HOME/reader" && test ! -e "$HOME/Applications/GoodnotesReader.app"
           cd "$HOME"
-          zsh -c "$(curl -fsSL "$GOODNOTES_READER_RELEASES/latest/download/get.sh")" get --help
+          curl -fsSL "$GOODNOTES_READER_RELEASES/latest/download/get.sh" | zsh -s -- --folder "$HOME/reader" no-tool || test $? = 64
           echo damaged >> "$RUNNER_TEMP/releases/latest/download/goodnotes-reader-mcp.tar.gz"
-          if zsh .goodnotes-reader-mcp/get.sh --help; then exit 1; fi
+          zsh reader/get.sh --folder "$HOME/reader" no-tool | grep -q "download is damaged"

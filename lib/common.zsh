@@ -49,7 +49,7 @@ require_build_tools() {
   [[ -z $tools || ! -d $tools ]] || return 0
   print "This is the source version, it needs the Xcode Command Line Tools to build the app."
   print "Install them with: xcode-select --install"
-  print "Or use the ready-made app, which works without them: https://github.com/$REPOSITORY#install"
+  print "Or use the ready-made app, which works without them: https://github.com/$REPOSITORY#quick-start"
   exit 1
 }
 edit_json() {

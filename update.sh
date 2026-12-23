@@ -22,7 +22,7 @@ else
       | jq -r '.[] | select(any(.assets[]; .name == "goodnotes-reader-mcp.tar.gz")) | .tag_name' | sort -rV
   }
   includes() { [[ $1 == $current ]] }
-  switch_to() { GOODNOTES_READER_FOLDER=$ROOT GOODNOTES_READER_VERSION=$1 exec "$ROOT/get.sh" --app-only }
+  switch_to() { exec "$ROOT/get.sh" --folder "$ROOT" --version "$1" --app-only }
   current=v$(jq -r .version "$ROOT/plugin/.claude-plugin/plugin.json")
 fi
 
