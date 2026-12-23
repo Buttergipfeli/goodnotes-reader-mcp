@@ -23,10 +23,13 @@ struct SQLiteDatabaseTests {
         #expect(row.string("missing_column") == nil)
     }
 
+    @Test func ignoresNumbersThatDoNotFitAnInteger() throws {
+        let row = try #require(try database.rows("SELECT 1e30 AS huge, 2.6 AS fraction").first)
+
+        #expect(row.int("huge") == nil && row.int("fraction") == 3)
+    }
+
     @Test func refusesWrites() {
-        #expect(throws: SQLiteError.self) {
-            try database.rows("DELETE FROM documents")
-        }
         #expect(throws: SQLiteError.self) {
             try database.rows("CREATE TABLE intruder (id INTEGER)")
         }

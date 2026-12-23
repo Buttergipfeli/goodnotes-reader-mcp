@@ -7,10 +7,10 @@ enum SetupApp {
         NSApp.activate()
         let folderAccess = FolderAccess()
 
-        if folderAccess.restore() {
+        if folderAccess.restore(), folderAccess.scope == .full {
             let choice = alert(
                 "Already set up",
-                "Claude can read your Goodnotes notebooks. Nothing runs in the background.",
+                "Your AI tools can read your Goodnotes notebooks. Nothing runs in the background.",
                 buttons: ["Done", "Choose Folder Again…"]
             )
             if choice == .alertSecondButtonReturn { grantAccess(folderAccess) }
@@ -29,7 +29,7 @@ enum SetupApp {
 
         alert(
             "Allow read access to Goodnotes",
-            "In the next window, just click \"Grant Read Access\". The Goodnotes folder is already selected.\n\nAccess is read-only and limited to this one folder.",
+            "In the next window, just click \"Grant Read Access\". The Goodnotes folder is already selected.\n\nAccess is read-only and limited to this one folder. It covers the text as well as PDFs, images and drawings.",
             buttons: ["Continue"]
         )
         grantAccess(folderAccess)
@@ -39,7 +39,7 @@ enum SetupApp {
         guard folderAccess.choose() else { return }
         alert(
             "Done",
-            "Claude can now read your Goodnotes notebooks. You can close this app, it does not run in the background.",
+            "Your AI tools can now read your Goodnotes notebooks. You can close this app, it does not run in the background.",
             buttons: ["Done"]
         )
     }

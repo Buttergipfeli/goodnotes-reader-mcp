@@ -1,8 +1,10 @@
 import Foundation
 import SQLite3
 
-struct SQLiteError: Error, CustomStringConvertible {
+struct SQLiteError: LocalizedError {
     let description: String
+
+    var errorDescription: String? { description }
 }
 
 enum SQLiteArgument {
@@ -32,7 +34,7 @@ struct Row {
     func int(_ column: String) -> Int? {
         switch values[column] {
         case .integer(let value): value
-        case .real(let value): Int(value)
+        case .real(let value): Int(exactly: value.rounded())
         case .text(let value): Int(value)
         default: nil
         }

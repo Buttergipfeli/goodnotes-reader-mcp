@@ -4,6 +4,8 @@ set -euo pipefail
 ROOT=${0:A:h}
 source "$ROOT/lib/common.zsh"
 
+MINIMUM_MACOS=26
+TESTED_MACOS=27
 BUILD_DIR=${BUILD_DIR:-$ROOT/.build}
 CODESIGN_IDENTITY=${CODESIGN_IDENTITY:--}
 VSCODE_ENTRY='import json, sys; print(json.dumps({"name": sys.argv[1], "type": "stdio", "command": sys.argv[2], "args": ["mcp"]}))'
@@ -58,7 +60,22 @@ register() {
   esac
 }
 
+check_system() {
+  autoload -Uz is-at-least
+  if ! is-at-least $MINIMUM_MACOS "$(sw_vers -productVersion)"; then
+    print "Goodnotes Reader needs macOS $MINIMUM_MACOS or later."
+    exit 1
+  fi
+  if ! is-at-least $TESTED_MACOS "$(sw_vers -productVersion)"; then
+    print "Warning: only tested on macOS $TESTED_MACOS, continuing anyway."
+  fi
+  if [[ "$(sysctl -n hw.optional.arm64 2>/dev/null)" != 1 ]]; then
+    print "Warning: Intel Macs are not supported, continuing anyway."
+  fi
+}
+
 install_app() {
+  check_system
   step "Building Goodnotes Reader"
   swift build -c release --package-path "$ROOT" --scratch-path "$BUILD_DIR"
   mkdir -p "$APP/Contents/MacOS"
@@ -71,10 +88,14 @@ install_app() {
 }
 
 grant_access() {
-  "$SERVER" folders >/dev/null 2>&1 && return
+  "$SERVER" access >/dev/null 2>&1 && return
   step "Click \"Grant Read Access\" in the dialog"
   open -W "$APP"
-  "$SERVER" folders >/dev/null 2>&1 || { print "No access to the Goodnotes folder. Run install.sh again."; exit 1 }
+  case $("$SERVER" access || true) in
+    full) ;;
+    text-only) print "Text search works, page images need access to the whole Goodnotes folder. Run install.sh again to grant it." ;;
+    *) print "No access to the Goodnotes folder. Run install.sh again."; exit 1 ;;
+  esac
 }
 
 apply_shared_setting() {

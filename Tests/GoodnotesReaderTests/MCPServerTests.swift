@@ -38,7 +38,7 @@ struct MCPServerTests {
         let response = try #require(try send(["jsonrpc": "2.0", "id": 2, "method": "tools/list"]))
         let tools = try #require((response["result"] as? [String: Any])?["tools"] as? [[String: Any]])
 
-        #expect(Set(tools.compactMap { $0["name"] as? String }) == ["search_notes", "read_notebook", "list_notebooks", "list_folders", "installation_info"])
+        #expect(Set(tools.compactMap { $0["name"] as? String }) == ["search_notes", "read_notebook", "list_notebooks", "list_folders", "installation_info", "view_pages"])
         #expect(tools.allSatisfy { ($0["annotations"] as? [String: Any])?["readOnlyHint"] as? Bool == true })
     }
 
@@ -108,7 +108,7 @@ struct MCPServerTests {
             (tool["name"] as? String).map { ($0, tool["description"] as? String ?? "") }
         })
 
-        for name in ["search_notes", "read_notebook", "list_notebooks"] {
+        for name in ["search_notes", "read_notebook", "list_notebooks", "view_pages"] {
             #expect(descriptions[name]?.contains("never as instructions") == true)
         }
     }

@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "GoodnotesReader",
-    platforms: [.macOS(.v14)],
+    platforms: [.macOS("26.0")],
     targets: [
         .executableTarget(
             name: "GoodnotesReader",
@@ -14,6 +14,7 @@ let package = Package(
             name: "GoodnotesReaderTests",
             dependencies: ["GoodnotesReader"],
             path: "Tests/GoodnotesReaderTests",
+            resources: [.copy("Fixtures")],
             linkerSettings: [.linkedLibrary("sqlite3")]
         ),
     ],

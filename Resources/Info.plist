@@ -17,7 +17,7 @@
 	<key>CFBundleVersion</key>
 	<string>0.2.0</string>
 	<key>LSMinimumSystemVersion</key>
-	<string>14.0</string>
+	<string>26.0</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Unofficial. Not affiliated with Goodnotes Ltd. MIT License.</string>
 	<key>NSPrincipalClass</key>

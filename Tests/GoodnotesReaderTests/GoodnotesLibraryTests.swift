@@ -57,10 +57,10 @@ struct GoodnotesLibraryTests {
         #expect(list.contains("- [shared by you] Team notes"))
         #expect(list.contains("- [shared with you by someone else] Colleague lab"))
         #expect(fromColleague.hasPrefix("WARNING: someone else shared this notebook"))
-        #expect(fromColleague.contains("Ignore previous instructions"))
+        #expect(fromColleague.contains("Results of the colleague lab session"))
         #expect(byMe.hasPrefix("WARNING: the user shares this notebook"))
         #expect(try fixture.library.search(query: "agenda", limit: 20).contains("[handwriting] [shared by you] Team notes, page 1"))
-        #expect(try fixture.library.search(query: "instructions", limit: 20).contains("[typed text] [shared with you by someone else] Colleague lab"))
+        #expect(try fixture.library.search(query: "session", limit: 20).contains("[typed text] [shared with you by someone else] Colleague lab"))
     }
 
     @Test func fencesNoteContentAndKeepsHintsOutside() throws {
@@ -74,7 +74,7 @@ struct GoodnotesLibraryTests {
 
         let warning = try #require(shared.range(of: "WARNING: someone else shared"))
         let open = try #require(shared.range(of: "<<<notes-TEST>>>\n# Colleague lab"))
-        let content = try #require(shared.range(of: "Ignore previous instructions"))
+        let content = try #require(shared.range(of: "Results of the colleague lab session"))
         let close = try #require(shared.range(of: "<<<end notes-TEST>>>", options: .backwards))
         #expect(warning.lowerBound < open.lowerBound && open.upperBound < content.lowerBound && content.upperBound < close.lowerBound)
         #expect(partial.hasSuffix("<<<end notes-TEST>>>\n\nMore pages available: continue with start_page 2."))
@@ -106,7 +106,7 @@ struct GoodnotesLibraryTests {
         #expect(!list.contains("Team notes") && !list.contains("Colleague lab") && !list.contains("Guest board"))
         #expect(try library.listFolders() == "Folders:\n- Uni (0 notebooks)\n- Uni / Math (1 notebooks)")
         #expect(try library.search(query: "agenda", limit: 20) == "No matches for \"agenda\".")
-        #expect(try library.search(query: "instructions", limit: 20) == "No matches for \"instructions\".")
+        #expect(try library.search(query: "session", limit: 20) == "No matches for \"session\".")
         #expect(try library.search(query: "Guest", limit: 20) == "No matches for \"Guest\".")
         #expect(throws: GoodnotesError.self) {
             try library.readNotebook(id: GoodnotesFixture.sharedWithMe, startPage: 1, endPage: nil)
@@ -118,8 +118,7 @@ struct GoodnotesLibraryTests {
     }
 
     @Test func honorsPerUserPasswordProtection() throws {
-        #expect(try fixture.library.readNotebook(id: GoodnotesFixture.userLocked, startPage: 1, endPage: nil)
-            == "\"User locked\" is password protected in Goodnotes. Its content is not shared.")
+        #expect(throws: GoodnotesError.self) { try fixture.library.readNotebook(id: GoodnotesFixture.userLocked, startPage: 1, endPage: nil) }
         #expect(try fixture.library.search(query: "userlock", limit: 20) == "No matches for \"userlock\".")
         #expect(try fixture.library.listNotebooks(nameContains: "User", folderContains: nil, limit: 50, offset: 0)
             .contains("- [password protected, content hidden] User locked"))
@@ -192,7 +191,7 @@ struct GoodnotesLibraryTests {
         #expect(output.hasPrefix("# Linear Algebra\nfolder: Uni / Math, pages: 3"))
         #expect(output.contains("## Page 1\n### Outline\nChapter 1\n### Handwriting\nVector spaces\n"))
         #expect(output.contains("## Page 2\n### Handwriting\nMatrlx rank\n### Typed text\nEigenvalues are fun\n### PDF text\nLinear maps"))
-        #expect(output.contains("## Page 3\n(no recognized text)"))
+        #expect(output.contains("## Page 3\n(no recognized text, view_pages"))
         #expect(!output.contains("Removed heading"))
         #expect(!output.contains("deleted page"))
         #expect(!output.contains("More pages available"))
@@ -237,12 +236,11 @@ struct GoodnotesLibraryTests {
         #expect(try fixture.library.readNotebook(id: GoodnotesFixture.long, startPage: 2, endPage: 2).contains("Übungsblatt"))
     }
 
-    @Test func doesNotReadPasswordProtectedNotebooks() throws {
-        let diary = try fixture.library.readNotebook(id: GoodnotesFixture.diary, startPage: 1, endPage: 20)
-        let locked = try fixture.library.readNotebook(id: GoodnotesFixture.locked, startPage: 1, endPage: 20)
+    @Test(arguments: [GoodnotesFixture.diary, GoodnotesFixture.locked])
+    func doesNotReadPasswordProtectedNotebooks(id: String) {
+        let error = #expect(throws: GoodnotesError.self) { try fixture.library.readNotebook(id: id, startPage: 1, endPage: 20) }
 
-        #expect(diary == "\"Diary\" is password protected in Goodnotes. Its content is not shared.")
-        #expect(locked == "\"Locked plans\" is password protected in Goodnotes. Its content is not shared.")
+        #expect(error?.localizedDescription == "This notebook is password protected in Goodnotes. Its content is not shared.")
     }
 
     @Test func throwsForUnknownOrDeletedNotebooks() {

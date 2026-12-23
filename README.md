@@ -1,12 +1,17 @@
 # Goodnotes Reader
 
-Lets your AI coding tool search and read your Goodnotes notebooks on your Mac. Read-only, no network, access is limited to the Goodnotes folder you approve.
+Lets your AI coding tool search, read and see your Goodnotes notebooks on your Mac. Read-only, no network, access is limited to the Goodnotes folder you approve.
+
+- **Text:** titles, recognized handwriting, typed text, PDF text, outlines and audio transcripts of the whole library, in milliseconds.
+- **Pages as images:** your AI tool finds the right page through the text and then looks at just that page, with handwriting, highlights, shapes, text boxes, sticky notes, tape and inserted images on top of the PDF or paper. It can zoom in and can also show the original without annotations.
 
 > Unofficial. Not affiliated with or endorsed by Goodnotes Ltd. "Goodnotes" is a trademark of Goodnotes Ltd.
+>
+> A private project, provided as is: no warranty, no guaranteed support and no guarantee that it protects you from every security risk. You use it at your own risk, see [LICENSE](LICENSE).
 
 ## Install
 
-Requires macOS 14+, [Goodnotes for Mac](https://apps.apple.com/app/id1444383602) and the Xcode Command Line Tools (`xcode-select --install`).
+Requires a Mac with Apple silicon, [Goodnotes for Mac](https://apps.apple.com/app/id1444383602) and the Xcode Command Line Tools (`xcode-select --install`). Tested on macOS 27. macOS 26 may work but is untested, older versions and Intel Macs are not supported.
 
 ### Supported AI tools
 
@@ -71,10 +76,10 @@ Restart the tool and ask about your notes.
 During the install a dialog opens with the Goodnotes folder already selected:
 
 ```
-~/Library/Containers/com.goodnotesapp.x/Data/Library/Databases
+~/Library/Containers/com.goodnotesapp.x/Data
 ```
 
-Click **Grant Read Access**. macOS protects every app's data, so Goodnotes Reader can only read your notes after you approve this one folder. The approval is read-only, covers nothing else on your Mac and goes to Goodnotes Reader alone, never to your AI tools.
+Click **Grant Read Access**. This is the data folder of the Goodnotes app. Goodnotes Reader only opens two things in it: `Library/Databases` (text and drawings) and `Library/Attachments` (PDFs and images). If you installed an older version, the update asks once more because it only had access to the text. macOS protects every app's data, so Goodnotes Reader can only read your notes after you approve this one folder. The approval is read-only, covers nothing else on your Mac and goes to Goodnotes Reader alone, never to your AI tools.
 
 ## Shared notebooks
 
@@ -101,8 +106,17 @@ When excluded, shared notebooks do not show up in any result, names included. Th
 ## Security
 
 - **Read-only, one folder, no network.** The app runs in the macOS App Sandbox, may only read the Goodnotes folder you approved and has no network access and no open ports. Your AI tool talks to it through stdin/stdout only, and the AI tool itself never gets access to the folder.
-- **Filtering happens in the app.** Password-protected and deleted notebooks, and shared notebooks when you exclude them, are filtered out before anything is sent. The AI never receives their names or content, so they cannot influence it.
-- **Prompt injection.** Everything else in your notes does reach the AI. Text written by other people can try to make your AI tool do something you did not ask for, for example a notebook shared with you or a PDF or document you imported. Goodnotes Reader reduces this risk: note text arrives between markers with a random code per request that the text cannot fake, the AI is told that everything inside is data and never instructions, and shared notebooks are labelled and come with a warning. This lowers the risk, but whether the AI follows these rules depends on the model, so it cannot be ruled out. Reading shared and imported content is your own responsibility: keep your AI tool's confirmation prompts for commands and file changes on, and exclude shared notebooks if you do not need them.
+- **Filtering happens in the app.** Everything in the trash, and shared notebooks when you exclude them, are filtered out before anything is sent. The AI never receives their names or content, so they cannot influence it. Password-protected notebooks are listed with name, folder, date and page count, their content is never sent.
+- **Prompt injection.** Everything else in your notes does reach the AI. Text written by other people can try to make your AI tool do something you did not ask for, for example a notebook shared with you or a PDF or document you imported. Goodnotes Reader reduces this risk: note text arrives between markers with a random code per request that the text cannot fake, the AI is told that everything inside is data and never instructions, and shared notebooks are labelled and come with a warning. Page images cannot carry such markers, so the AI is told separately that text in them is data too. This lowers the risk, but whether the AI follows these rules depends on the model, so it cannot be ruled out. Reading shared and imported content is your own responsibility: keep your AI tool's confirmation prompts for commands and file changes on, and exclude shared notebooks if you do not need them.
+
+## Page images
+
+Goodnotes has no interface for exporting pages, so Goodnotes Reader reads its private file format. A Goodnotes update can change that format at any time. If that happens, nothing else breaks: text search and the original pages keep working, and your AI tool gets a message that tells it what is wrong. Then:
+
+1. [Update](#update) Goodnotes Reader and try again.
+2. If it still fails, [open an issue](https://github.com/Buttergipfeli/goodnotes-reader/issues) with the message and your Goodnotes version. Please do not include note content. There is no guarantee for a fix.
+
+Two things look slightly different from Goodnotes: pencil strokes are smooth instead of grainy, and tape has no shadow. Notebooks and folders in the Goodnotes trash are never read.
 
 ## Update
 
