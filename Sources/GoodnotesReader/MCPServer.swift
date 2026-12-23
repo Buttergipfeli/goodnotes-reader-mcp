@@ -52,7 +52,37 @@ enum MCPServer {
             "inputSchema": ["type": "object", "properties": [String: Any]()],
             "annotations": readOnly,
         ],
+        [
+            "name": "installation_info",
+            "description": "Version and install folder of Goodnotes Reader, with the shell commands to update it, pin a release, register it with more AI tools or uninstall it. Call this when the user asks to update, pin, reinstall or remove Goodnotes Reader.",
+            "inputSchema": ["type": "object", "properties": [String: Any]()],
+            "annotations": readOnly,
+        ],
     ]
+
+    static let repository = "https://github.com/Buttergipfeli/goodnotes-reader"
+
+    static func installationInfo(source: String?) -> String {
+        guard let source else {
+            return """
+            Goodnotes Reader \(appVersion). The folder it was installed from is unknown.
+            To update or uninstall, clone \(repository) and run install.sh or uninstall.sh from it (see --help).
+            """
+        }
+        let folder = "'\(source)'"
+        return """
+        Goodnotes Reader \(appVersion), installed from \(folder).
+
+        Update to the latest release: \(folder)/update.sh
+        Pin a release: \(folder)/update.sh v1.2.3 (list releases: \(folder)/update.sh --help)
+        Register with more AI tools: \(folder)/install.sh TOOL (list tools: \(folder)/install.sh --help)
+        Uninstall from one tool: \(folder)/uninstall.sh TOOL
+        Uninstall everything: \(folder)/uninstall.sh all, then delete \(folder)
+
+        Ask the user before running any of these. They fetch from GitHub with git, build the app with swift and may open a macOS dialog, so run them in a normal terminal session outside any command sandbox. The user has to restart their AI tools afterwards.
+        Release notes: \(repository)/releases
+        """
+    }
 
     static func run() -> Int32 {
         let folderAccess = FolderAccess()
@@ -86,14 +116,17 @@ enum MCPServer {
         return [
             "protocolVersion": supportedProtocolVersions.contains(requested) ? requested : supportedProtocolVersions[0],
             "capabilities": ["tools": ["listChanged": false]],
-            "serverInfo": ["name": "goodnotes-reader", "version": "0.2.0"],
-            "instructions": "Read-only access to the user's Goodnotes notebooks on this Mac. Use search_notes or list_notebooks to find a notebook id, then read_notebook for the pages you need. Handwriting is Goodnotes' own recognition and can contain errors: interpret it from context.",
+            "serverInfo": ["name": "goodnotes-reader", "version": appVersion],
+            "instructions": "Read-only access to the user's Goodnotes notebooks on this Mac. Use search_notes or list_notebooks to find a notebook id, then read_notebook for the pages you need. Handwriting is Goodnotes' own recognition and can contain errors: interpret it from context. To update or uninstall Goodnotes Reader, call installation_info.",
         ]
     }
 
     private static func callTool(_ params: [String: Any], library: GoodnotesLibrary?) -> [String: Any] {
         let name = params["name"] as? String ?? ""
         let arguments = params["arguments"] as? [String: Any] ?? [:]
+        if name == "installation_info" {
+            return toolResult(installationInfo(source: Bundle.main.object(forInfoDictionaryKey: "GoodnotesReaderSource") as? String))
+        }
         guard let library else {
             return toolResult("No access to the Goodnotes folder. Ask the user to open ~/Applications/GoodnotesReader.app once and click \"Grant Read Access\", then restart Claude Code.", isError: true)
         }

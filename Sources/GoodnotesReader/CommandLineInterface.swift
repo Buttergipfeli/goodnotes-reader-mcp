@@ -7,7 +7,8 @@ enum CommandLineInterface {
       GoodnotesReader folders
       GoodnotesReader search QUERY [--limit N]
       GoodnotesReader read NOTEBOOK_ID [--from PAGE] [--to PAGE]
-      GoodnotesReader mcp    (MCP server over stdio)
+      GoodnotesReader mcp       (MCP server over stdio)
+      GoodnotesReader revoke    (forget the folder access)
     """
 
     static func run(_ arguments: [String]) -> Int32 {
@@ -15,8 +16,14 @@ enum CommandLineInterface {
             print(usage)
             return 0
         }
-        if command == "mcp" {
+        switch command {
+        case "mcp":
             return MCPServer.run()
+        case "revoke":
+            FolderAccess.revoke()
+            return 0
+        default:
+            break
         }
         let (positional, options) = parse(Array(arguments.dropFirst()))
 

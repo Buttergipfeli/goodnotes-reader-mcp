@@ -11,6 +11,10 @@ final class FolderAccess {
         FileManager.default.fileExists(atPath: goodnotesContainer.path)
     }
 
+    static func revoke() {
+        UserDefaults.standard.removeObject(forKey: bookmarkKey)
+    }
+
     private(set) var currentFolder: URL?
 
     func restore() -> Bool {

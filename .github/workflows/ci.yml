@@ -22,9 +22,13 @@ jobs:
       - name: Toolchain
         run: swift --version
       - name: Check installer syntax
-        run: zsh -n install.sh
+        run: |
+          for script in install.sh uninstall.sh update.sh lib/*.zsh; do zsh -n "$script"; done
+          ./install.sh --help
+          ./uninstall.sh --help
+          ./update.sh --help
       - name: Test
-        run: swift test
+        run: swift test --no-parallel
       - name: Build release app bundle
         run: |
           swift build -c release

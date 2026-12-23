@@ -38,7 +38,7 @@ struct MCPServerTests {
         let response = try #require(try send(["jsonrpc": "2.0", "id": 2, "method": "tools/list"]))
         let tools = try #require((response["result"] as? [String: Any])?["tools"] as? [[String: Any]])
 
-        #expect(Set(tools.compactMap { $0["name"] as? String }) == ["search_notes", "read_notebook", "list_notebooks", "list_folders"])
+        #expect(Set(tools.compactMap { $0["name"] as? String }) == ["search_notes", "read_notebook", "list_notebooks", "list_folders", "installation_info"])
         #expect(tools.allSatisfy { ($0["annotations"] as? [String: Any])?["readOnlyHint"] as? Bool == true })
     }
 
@@ -66,6 +66,22 @@ struct MCPServerTests {
 
         #expect(result.isError)
         #expect(result.text.contains("Grant Read Access"))
+    }
+
+    @Test func explainsInstallationWithoutFolderAccess() throws {
+        let result = try callTool("installation_info", [:], library: nil)
+
+        #expect(!result.isError)
+        #expect(result.text.contains("Goodnotes Reader \(appVersion)"))
+    }
+
+    @Test func pointsToScriptsInTheInstallFolder() {
+        let known = MCPServer.installationInfo(source: "/Users/me/my tools/goodnotes-reader")
+        let unknown = MCPServer.installationInfo(source: nil)
+
+        #expect(known.contains("'/Users/me/my tools/goodnotes-reader'/update.sh"))
+        #expect(known.contains("'/Users/me/my tools/goodnotes-reader'/uninstall.sh all"))
+        #expect(unknown.contains(MCPServer.repository))
     }
 
     @Test func callsLibraryTools() throws {
