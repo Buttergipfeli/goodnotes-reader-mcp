@@ -1,1 +1,1 @@
-let appVersion = "0.3.4"
+let appVersion = "0.4.0"
