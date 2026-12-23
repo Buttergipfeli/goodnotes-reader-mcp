@@ -91,11 +91,11 @@ final class FolderAccess {
     }
 
     private static func storeBookmark(for url: URL) {
-        let data = try? url.bookmarkData(
+        guard let data = try? url.bookmarkData(
             options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess],
             includingResourceValuesForKeys: nil,
             relativeTo: nil
-        )
+        ) else { return }
         UserDefaults.standard.set(data, forKey: bookmarkKey)
     }
 }

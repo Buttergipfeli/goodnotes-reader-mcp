@@ -36,8 +36,8 @@ struct SortedTable {
     private let indexKeysAreUserKeys: Bool
     private let indexValuesAreDeltas: Bool
 
-    init(url: URL) throws {
-        data = try Data(contentsOf: url, options: .alwaysMapped)
+    init(_ data: Data) throws {
+        self.data = data
         guard data.count > Self.footerSize else { throw PageStoreError.corrupt("table size") }
         var footer = try ByteReader([UInt8](data.suffix(Self.footerSize)), from: Self.checksumFieldsSize)
         let metaSize = Int(try footer.integer(UInt32.self))

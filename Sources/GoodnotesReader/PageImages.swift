@@ -119,6 +119,8 @@ struct PageSource {
                 if images.count < attachmentIds.count {
                     notices.append("Inserted images missing: \(attachmentIds.count - images.count). They are not stored on this Mac or have an unknown format.")
                 }
+            } catch let error as GoodnotesError {
+                throw error
             } catch {
                 failures.append("The annotations could not be read, only the original page is shown. \(error.localizedDescription).")
             }

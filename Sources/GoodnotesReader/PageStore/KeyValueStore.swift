@@ -7,9 +7,10 @@ struct KeyValueStore {
         let largest: [UInt8]
     }
 
-    private static let maxAttempts = 3
+    private static let maxAttempts = 10
 
     let directory: URL
+    var contents: (URL) throws -> Data = { try Data(contentsOf: $0, options: $0.pathExtension == "sst" ? .alwaysMapped : []) }
 
     func values(withPrefix prefix: String) throws -> [String: [UInt8]] {
         for _ in 1..<Self.maxAttempts {
@@ -34,10 +35,10 @@ struct KeyValueStore {
 
         for table in tables where !table.largest.lexicographicallyPrecedes(prefix)
             && (table.smallest.starts(with: prefix) || table.smallest.lexicographicallyPrecedes(prefix)) {
-            merge(try SortedTable(url: file(table.number, "sst")).records(withPrefix: prefix))
+            merge(try SortedTable(contents(file(table.number, "sst"))).records(withPrefix: prefix))
         }
         for log in logs where log >= oldestLog {
-            for batch in try LogFile.records(in: Data(contentsOf: file(log, "log"))) {
+            for batch in try LogFile.records(in: contents(file(log, "log"))) {
                 merge(try Self.writes(in: batch, prefix: prefix))
             }
         }
@@ -58,12 +59,12 @@ struct KeyValueStore {
     }
 
     private func liveFiles() throws -> (tables: [TableFile], oldestLog: UInt64) {
-        let current = try String(contentsOf: directory.appendingPathComponent("CURRENT"), encoding: .utf8)
+        let current = String(decoding: try contents(directory.appendingPathComponent("CURRENT")), as: UTF8.self)
             .trimmingCharacters(in: .whitespacesAndNewlines)
         guard current.hasPrefix("MANIFEST-"), !current.contains("/") else { throw PageStoreError.unsupported("manifest name") }
         var tables: [UInt64: TableFile] = [:]
         var oldestLog: UInt64 = 0
-        for edit in try LogFile.records(in: Data(contentsOf: directory.appendingPathComponent(current))) {
+        for edit in try LogFile.records(in: contents(directory.appendingPathComponent(current))) {
             try Self.apply(edit, to: &tables, oldestLog: &oldestLog)
         }
         return (Array(tables.values), oldestLog)

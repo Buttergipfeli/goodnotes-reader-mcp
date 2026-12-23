@@ -54,14 +54,14 @@ final class SQLiteDatabase {
     private static let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
     private var handle: OpaquePointer?
 
-    init(url: URL) throws {
+    init(url: URL, busyTimeout: Int32 = 3000) throws {
         guard sqlite3_open_v2(url.path, &handle, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else {
             let message = handle.map { String(cString: sqlite3_errmsg($0)) } ?? "unknown error"
             sqlite3_close(handle)
             handle = nil
             throw SQLiteError(description: "Cannot open \(url.lastPathComponent): \(message)")
         }
-        sqlite3_busy_timeout(handle, 3000)
+        sqlite3_busy_timeout(handle, busyTimeout)
         sqlite3_create_function_v2(handle, "contains_text", 2, SQLITE_UTF8 | SQLITE_DETERMINISTIC, nil, { context, _, values in
             guard let values,
                   let text = sqlite3_value_text(values[0]),
@@ -73,6 +73,7 @@ final class SQLiteDatabase {
             sqlite3_result_int(context, found ? 1 : 0)
         }, nil, nil, nil)
         _ = try rows("PRAGMA query_only = ON")
+        if try rows("PRAGMA journal_mode").first?.string("journal_mode") == "wal" { _ = try rows("BEGIN") }
     }
 
     deinit {
@@ -81,9 +82,7 @@ final class SQLiteDatabase {
 
     func rows(_ sql: String, _ arguments: [SQLiteArgument] = []) throws -> [Row] {
         var statement: OpaquePointer?
-        guard sqlite3_prepare_v2(handle, sql, -1, &statement, nil) == SQLITE_OK else {
-            throw SQLiteError(description: String(cString: sqlite3_errmsg(handle)))
-        }
+        guard sqlite3_prepare_v2(handle, sql, -1, &statement, nil) == SQLITE_OK else { throw currentError }
         defer { sqlite3_finalize(statement) }
 
         for (offset, argument) in arguments.enumerated() {
@@ -101,9 +100,7 @@ final class SQLiteDatabase {
         while true {
             let status = sqlite3_step(statement)
             if status == SQLITE_DONE { break }
-            guard status == SQLITE_ROW else {
-                throw SQLiteError(description: String(cString: sqlite3_errmsg(handle)))
-            }
+            guard status == SQLITE_ROW else { throw currentError }
             var values: [String: SQLiteValue] = [:]
             for index in 0..<columnCount {
                 values[columnNames[Int(index)]] = Self.value(of: statement, at: index)
@@ -111,6 +108,10 @@ final class SQLiteDatabase {
             result.append(Row(values: values))
         }
         return result
+    }
+
+    private var currentError: Error {
+        sqlite3_errcode(handle) == SQLITE_BUSY ? GoodnotesError.busy : SQLiteError(description: String(cString: sqlite3_errmsg(handle)))
     }
 
     private static func value(of statement: OpaquePointer?, at index: Int32) -> SQLiteValue {

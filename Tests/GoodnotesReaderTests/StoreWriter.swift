@@ -104,7 +104,7 @@ struct StoreWriter {
         }
     }
 
-    private static func batch(_ entry: Entry) -> [UInt8] {
+    static func batch(_ entry: Entry) -> [UInt8] {
         Bytes.integer(entry.sequence) + Bytes.integer(UInt32(1))
             + [entry.value == nil ? 0 : 1] + Bytes.prefixed(Array(entry.key.utf8)) + (entry.value.map(Bytes.prefixed) ?? [])
     }

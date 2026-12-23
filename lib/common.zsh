@@ -57,10 +57,15 @@ else:
     servers[name] = {**extra, "command": server, "args": ["mcp"]}
 if exists:
     shutil.copy2(path, path + ".goodnotes-reader.bak")
+path = os.path.realpath(path)
+new = path + ".goodnotes-reader.new"
 os.makedirs(os.path.dirname(path), exist_ok=True)
-with open(path, "w") as f:
+if exists:
+    shutil.copy2(path, new)
+with open(new, "w") as f:
     json.dump(data, f, indent=2, ensure_ascii=False)
     f.write("\n")
+os.replace(new, path)
 '
 
 step() { print -P "%B==> ${1//\%/%%}%b" }

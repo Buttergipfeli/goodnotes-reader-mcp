@@ -6,6 +6,7 @@ enum GoodnotesError: LocalizedError {
     case noSuchPage(Int)
     case emptyRegion
     case imagesNeedAccess
+    case busy
 
     var errorDescription: String? {
         switch self {
@@ -13,6 +14,7 @@ enum GoodnotesError: LocalizedError {
         case .passwordProtected: "This notebook is password protected in Goodnotes. Its content is not shared."
         case .noSuchPage(let count): "No pages in the requested range, the notebook has \(count) pages."
         case .emptyRegion: "The region is empty. x, y, width and height are fractions of the page between 0 and 1."
+        case .busy: "Goodnotes is saving right now and has locked its data. Try again in a few seconds."
         case .imagesNeedAccess: "Page images need access to the whole Goodnotes folder. Ask the user to open ~/Applications/GoodnotesReader.app once and click \"Grant Read Access\", then restart their AI tool. Text search and read_notebook keep working without it."
         }
     }
@@ -82,7 +84,10 @@ struct GoodnotesLibrary {
         let lines = tree.names.keys
             .filter { !tree.isTrashed($0) }
             .map { id in (path: tree.path(of: id, includingSelf: true), count: notebookCounts[id] ?? 0) }
-            .sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
+            .sorted {
+                let order = $0.path.localizedStandardCompare($1.path)
+                return order == .orderedSame ? $0.count < $1.count : order == .orderedAscending
+            }
             .map { "- \($0.path) (\($0.count) notebooks)" }
         return lines.isEmpty ? "No folders found." : "Folders:\n" + fenced(lines.joined(separator: "\n"))
     }
