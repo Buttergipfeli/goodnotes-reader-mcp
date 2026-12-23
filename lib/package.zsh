@@ -2,6 +2,7 @@
 set -euo pipefail
 
 ROOT=${0:A:h:h}
+source "$ROOT/lib/common.zsh"
 ARCHIVE=goodnotes-reader-mcp.tar.gz
 binary=${1:?Usage: package.zsh BINARY OUTPUT_FOLDER}
 output=${2:?Usage: package.zsh BINARY OUTPUT_FOLDER}
@@ -11,7 +12,7 @@ trap "rm -rf ${(q)stage}" EXIT
 mkdir -p "$stage/bin" "$stage/lib" "$output"
 cp "$binary" "$stage/bin/GoodnotesReader"
 cp "$ROOT/lib/common.zsh" "$stage/lib/"
-for item in get.sh install.sh update.sh uninstall.sh plugin .claude-plugin Resources LICENSE README.md; do
+for item in ${PACKAGE:#(bin|lib)}; do
   cp -R "$ROOT/$item" "$stage/"
 done
 

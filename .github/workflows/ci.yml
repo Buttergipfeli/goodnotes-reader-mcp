@@ -70,5 +70,10 @@ jobs:
           zsh -c 'source ./functions.zsh; install_app; selected=(cursor); run_for_selected register'
           test "$(jq -r '.mcpServers["goodnotes-reader-mcp"].type' "$HOME/.cursor/mcp.json")" = stdio
           codesign --verify --strict "$HOME/Applications/GoodnotesReader.app"
+          rm functions.zsh
+          ./uninstall.sh all
+          test ! -e "$HOME/.goodnotes-reader-mcp" && test ! -e "$HOME/Applications/GoodnotesReader.app"
+          cd "$HOME"
+          zsh -c "$(curl -fsSL "$GOODNOTES_READER_RELEASES/latest/download/get.sh")" get --help
           echo damaged >> "$RUNNER_TEMP/releases/latest/download/goodnotes-reader-mcp.tar.gz"
-          if zsh get.sh --help; then exit 1; fi
+          if zsh .goodnotes-reader-mcp/get.sh --help; then exit 1; fi

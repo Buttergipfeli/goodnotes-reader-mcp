@@ -156,4 +156,6 @@ Or just ask your AI tool to "update Goodnotes Reader" (or uninstall it). The ser
 
 If you installed into another folder, run `uninstall.sh` from there.
 
-Pick from the list (`1` = everything), or name it: `uninstall.sh all` removes the server from every tool and deletes the app, `uninstall.sh claude` removes it from Claude only, `uninstall.sh app` deletes just the app and forgets the folder access. `uninstall.sh --help` shows every option. Your Goodnotes notes are never touched. Delete the folder afterwards.
+Pick from the list (`1` = everything), or name it: `uninstall.sh all` removes the server from every tool and deletes the app, `uninstall.sh claude` removes it from Claude only, `uninstall.sh app` deletes just the app and forgets the folder access. `uninstall.sh --help` shows every option. Your Goodnotes notes are never touched.
+
+With the ready-made app, `all` also deletes the folder `~/.goodnotes-reader-mcp`. If you built the app yourself, delete the folder afterwards.

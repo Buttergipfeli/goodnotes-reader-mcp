@@ -2,6 +2,7 @@ APP="$HOME/Applications/GoodnotesReader.app"
 SERVER="$APP/Contents/MacOS/GoodnotesReader"
 NAME=goodnotes-reader-mcp
 REPOSITORY=Buttergipfeli/goodnotes-reader-mcp
+PACKAGE=(bin lib get.sh install.sh update.sh uninstall.sh plugin .claude-plugin Resources LICENSE README.md)
 PLUGIN=goodnotes-reader-mcp@goodnotes-reader-mcp
 
 CLAUDE_APP=/Applications/Claude.app

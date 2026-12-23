@@ -27,6 +27,7 @@ usage() {
   print "Goodnotes Reader itself. Without arguments you pick from a numbered list. \"all\""
   print "selects every tool found on this Mac and the app. Edited JSON files keep a"
   print ".goodnotes-reader-mcp.bak copy."
+  print "\"all\" also deletes the folder of the ready-made app. A git clone stays, delete it yourself."
   print "Nothing else is touched, your Goodnotes notes stay as they are."
   print
   print_targets
@@ -68,6 +69,17 @@ step "Removing Goodnotes Reader"
 run_for_selected unregister
 
 step "Done. Restart the AI tools you changed."
-if (( ${selected[(Ie)app]} )) && [[ ! -e $APP ]]; then
+detected_targets
+remaining=(${detected:|selected})
+if (( ${#remaining} )) || [[ -e $APP ]]; then
+  exit 0
+elif [[ -e $ROOT/.git ]]; then
   print "You can delete ${ROOT/#$HOME/~} now."
+elif [[ -x $ROOT/bin/GoodnotesReader ]]; then
+  for item in $PACKAGE; do rm -rf "$ROOT/$item"; done
+  if rmdir "$ROOT" 2>/dev/null; then
+    print "The folder ${ROOT/#$HOME/~} was removed as well."
+  else
+    print "Your own files in ${ROOT/#$HOME/~} were kept."
+  fi
 fi

@@ -112,7 +112,7 @@ enum MCPServer {
         Pin a release: \(folder)/update.sh v1.2.3 (list releases: \(folder)/update.sh --help)
         Register with more AI tools: \(folder)/install.sh TOOL (list tools: \(folder)/install.sh --help)
         Uninstall from one tool: \(folder)/uninstall.sh TOOL
-        Uninstall everything: \(folder)/uninstall.sh all, then delete \(folder)
+        Uninstall everything: \(folder)/uninstall.sh all, then delete \(folder) if it still exists
         \(sharedSetting)
 
         \(caution) The scripts download from GitHub, may build the app and may open a macOS dialog, so run them in a normal terminal session outside any command sandbox. The user has to restart their AI tools afterwards.
