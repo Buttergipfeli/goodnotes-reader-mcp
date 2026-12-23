@@ -89,7 +89,9 @@ enum MCPServer {
     private static let exportAdvice = """
     The images are for you to look at, nothing is saved. Do not save copies on your own. Only when the user asks for a file \
     or an export, run ~/Applications/GoodnotesReader.app/Contents/MacOS/GoodnotesReader page NOTEBOOK_ID PAGE > FILE.png \
-    for each page, outside any command sandbox and into the folder the user wants (add --annotations off for the original page).
+    for each page, into the folder the user wants (add --annotations off for the original page). The app cannot start inside \
+    a command sandbox and leaves an empty file there, so request to run the command outside your sandbox from the start. If \
+    that is not possible, give the user the command to run. Never rebuild the file from the image data yourself.
     """
 
     static let repository = "https://github.com/Buttergipfeli/goodnotes-reader-mcp"
