@@ -1,6 +1,6 @@
 {
   "name": "goodnotes-reader-mcp",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "description": "MCP server for Goodnotes on Mac: search, read and see your notebooks. Read-only and unofficial, not affiliated with Goodnotes Ltd.",
   "author": {
     "name": "Buttergipfeli"
