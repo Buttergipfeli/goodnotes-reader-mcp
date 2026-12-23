@@ -12,11 +12,10 @@ VSCODE_ENTRY='import json, sys; print(json.dumps({"name": sys.argv[1], "type": "
 TARGETS=($TOOLS)
 FAILURE="add manually: $SERVER mcp"
 typeset -A CHANGES=(
-  claude-code "claude plugin install $PLUGIN"
-  claude-desktop "${CONFIG[claude-desktop]/#$HOME/~}"
+  claude "app: ${CONFIG[claude]/#$HOME/~}, terminal: claude plugin install $PLUGIN"
   codex "codex mcp add (~/.codex/config.toml)"
   gemini "gemini mcp add -s user (~/.gemini/settings.json)"
-  antigravity "agy mcp add or ${CONFIG[antigravity]/#$HOME/~}"
+  antigravity "${CONFIG[antigravity]/#$HOME/~}"
   opencode "opencode mcp add (${CONFIG[opencode]/#$HOME/~})"
   vscode "code --add-mcp (${CONFIG[vscode]/#$HOME/~})"
   cursor "${CONFIG[cursor]/#$HOME/~}"
@@ -40,21 +39,21 @@ usage() {
 
 register() {
   case $1 in
-    claude-code)
-      claude plugin marketplace add "$ROOT" >/dev/null 2>&1 || true
-      claude plugin install "$PLUGIN" ;;
-    codex) codex mcp add "$NAME" -- "$SERVER" mcp ;;
+    claude)
+      if has claude; then
+        claude plugin marketplace remove "$NAME" || true
+        claude plugin marketplace add "$ROOT" && claude plugin install "$PLUGIN" || return
+      fi
+      [[ ! -d $CLAUDE_APP ]] || edit_json add "$CONFIG[claude]" mcpServers ;;
+    codex) "$(cli codex)" mcp add "$NAME" -- "$SERVER" mcp ;;
     gemini)
       gemini mcp remove -s user "$NAME" >/dev/null 2>&1 || true
       gemini mcp add -s user "$NAME" "$SERVER" mcp ;;
-    antigravity)
-      if has agy; then
-        agy mcp add "$NAME" -- "$SERVER" mcp
-      else
-        edit_json add "$CONFIG[antigravity]" mcpServers
-      fi ;;
-    opencode) (cd "$HOME" && opencode mcp add "$NAME" -- "$SERVER" mcp) ;;
-    vscode) code --add-mcp "$(/usr/bin/python3 -I -c "$VSCODE_ENTRY" "$NAME" "$SERVER")" ;;
+    opencode)
+      local opencode="$(cli opencode)" flags=()
+      "$opencode" mcp add --help 2>&1 | grep -q -- --global && flags=(--global)
+      (cd "$HOME" && "$opencode" mcp add $flags "$NAME" -- "$SERVER" mcp) ;;
+    vscode) "$(cli code)" --add-mcp "$(/usr/bin/python3 -I -c "$VSCODE_ENTRY" "$NAME" "$SERVER")" ;;
     cursor) edit_json add "$CONFIG[cursor]" mcpServers type stdio ;;
     *) edit_json add "$CONFIG[$1]" mcpServers ;;
   esac
@@ -136,6 +135,3 @@ else
 fi
 
 step "Done. Restart your AI tools and ask about your Goodnotes notes."
-if ! has claude && [[ -d /Applications/Claude.app ]]; then
-  print "Claude Code in the Claude app: run /plugin marketplace add $ROOT, then /plugin install $PLUGIN"
-fi

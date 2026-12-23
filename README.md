@@ -15,7 +15,7 @@ Requires a Mac with Apple silicon, [Goodnotes for Mac](https://apps.apple.com/ap
 
 ### Supported AI tools
 
-Claude Code, Claude Desktop, Codex, Gemini CLI, Antigravity, OpenCode, VS Code (Copilot), Cursor, Windsurf and Devin Desktop.
+Claude, Codex, Gemini CLI, Antigravity, OpenCode, VS Code (Copilot), Cursor, Windsurf and Devin Desktop. One entry covers the desktop app and the terminal version of a tool.
 
 Recommended, installs into `~/.goodnotes-reader`:
 
@@ -31,20 +31,19 @@ git clone https://github.com/Buttergipfeli/goodnotes-reader /your/folder && /you
 
 The script builds the app, asks for [folder access](#folder-access) and lists the AI tools it found. Pick them by number (`1` = all). Restart them and ask about your notes.
 
-To skip the list, name the tools: `install.sh all` or e.g. `install.sh claude-code codex`. `install.sh --help` shows every option.
+To skip the list, name the tools: `install.sh all` or e.g. `install.sh claude codex`. `install.sh --help` shows every option.
 
-| Tool | What the script changes |
-| --- | --- |
-| `claude-code` | `claude plugin marketplace add` (this folder) and `claude plugin install goodnotes-reader@goodnotes-reader` |
-| `claude-desktop` | `~/Library/Application Support/Claude/claude_desktop_config.json` |
-| `codex` | `codex mcp add` |
-| `gemini` | `gemini mcp add -s user` |
-| `antigravity` | `agy mcp add` or `~/.gemini/config/mcp_config.json` |
-| `opencode` | `opencode mcp add` |
-| `vscode` | `code --add-mcp` |
-| `cursor` | `~/.cursor/mcp.json` |
-| `windsurf` | `~/.codeium/windsurf/mcp_config.json` |
-| `devin` | `~/.config/devin/mcp_config.json` |
+| Tool | Covers | What the script changes |
+| --- | --- | --- |
+| `claude` | Claude desktop app (Chat and Code) and Claude Code in the terminal | App: `~/Library/Application Support/Claude/claude_desktop_config.json`. Terminal: `claude plugin marketplace add` (this folder) and `claude plugin install goodnotes-reader@goodnotes-reader` |
+| `codex` | Codex in the ChatGPT desktop app, Codex CLI and the IDE extension | `codex mcp add` (`~/.codex/config.toml`) |
+| `gemini` | Gemini CLI | `gemini mcp add -s user` |
+| `antigravity` | Antigravity app and CLI | `~/.gemini/config/mcp_config.json` |
+| `opencode` | OpenCode app and CLI, both need the same major version because OpenCode 1 and 2 use different settings | `opencode mcp add` |
+| `vscode` | VS Code (Copilot) | `code --add-mcp` |
+| `cursor` | Cursor | `~/.cursor/mcp.json` |
+| `windsurf` | Windsurf | `~/.codeium/windsurf/mcp_config.json` |
+| `devin` | Devin Desktop | `~/.config/devin/mcp_config.json` |
 
 Before an edit, the previous JSON file is saved next to it as `<name>.goodnotes-reader.bak`, your own `.bak` files are never touched.
 
@@ -144,4 +143,4 @@ Custom folder:
 /your/folder/uninstall.sh
 ```
 
-Pick from the list (`1` = everything), or name it: `uninstall.sh all` removes the server from every tool and deletes the app, `uninstall.sh claude-code` removes it from Claude Code only, `uninstall.sh app` deletes just the app and forgets the folder access. `uninstall.sh --help` shows every option. Your Goodnotes notes are never touched. Delete the folder afterwards.
+Pick from the list (`1` = everything), or name it: `uninstall.sh all` removes the server from every tool and deletes the app, `uninstall.sh claude` removes it from Claude only, `uninstall.sh app` deletes just the app and forgets the folder access. `uninstall.sh --help` shows every option. Your Goodnotes notes are never touched. Delete the folder afterwards.

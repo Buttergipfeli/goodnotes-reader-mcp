@@ -3,10 +3,11 @@ SERVER="$APP/Contents/MacOS/GoodnotesReader"
 NAME=goodnotes-reader
 PLUGIN=goodnotes-reader@goodnotes-reader
 
-TOOLS=(claude-code claude-desktop codex gemini antigravity opencode vscode cursor windsurf devin)
+CLAUDE_APP=/Applications/Claude.app
+
+TOOLS=(claude codex gemini antigravity opencode vscode cursor windsurf devin)
 typeset -A LABEL=(
-  claude-code "Claude Code"
-  claude-desktop "Claude Desktop"
+  claude "Claude"
   codex "Codex"
   gemini "Gemini CLI"
   antigravity "Antigravity"
@@ -17,13 +18,18 @@ typeset -A LABEL=(
   devin "Devin Desktop"
 )
 typeset -A CONFIG=(
-  claude-desktop "$HOME/Library/Application Support/Claude/claude_desktop_config.json"
+  claude "$HOME/Library/Application Support/Claude/claude_desktop_config.json"
   antigravity "$HOME/.gemini/config/mcp_config.json"
   opencode "$HOME/.config/opencode/opencode.jsonc"
   vscode "$HOME/Library/Application Support/Code/User/mcp.json"
   cursor "$HOME/.cursor/mcp.json"
   windsurf "$HOME/.codeium/windsurf/mcp_config.json"
   devin "$HOME/.config/devin/mcp_config.json"
+)
+typeset -A BUNDLED_CLI=(
+  codex "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex"
+  opencode "/Applications/OpenCode.app/Contents/Resources/opencode-cli"
+  code "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
 )
 
 EDIT_JSON='
@@ -35,7 +41,9 @@ data = {}
 if exists:
     with open(path) as f:
         data = json.load(f)
-servers = data.setdefault(root, {})
+servers = data
+for key in root.split("."):
+    servers = servers.setdefault(key, {})
 current = servers.get(name)
 if current is not None:
     command = current.get("command")
@@ -56,13 +64,13 @@ with open(path, "w") as f:
 '
 
 step() { print -P "%B==> ${1//\%/%%}%b" }
-has() { command -v "$1" >/dev/null 2>&1 }
+cli() { whence -p "$1" || { [[ -x ${BUNDLED_CLI[$1]:-} ]] && print -r -- "$BUNDLED_CLI[$1]" } }
+has() { cli "$1" >/dev/null }
 edit_json() { /usr/bin/python3 -I -c "$EDIT_JSON" "$1" "$2" "$3" "$NAME" "$SERVER" "${@:4}" }
 
 is_installed() {
   case $1 in
-    claude-code) has claude ;;
-    claude-desktop) [[ -d /Applications/Claude.app ]] ;;
+    claude) has claude || [[ -d $CLAUDE_APP ]] ;;
     codex) has codex ;;
     gemini) has gemini ;;
     antigravity) has agy || [[ -d /Applications/Antigravity.app || -d $HOME/.gemini/antigravity ]] ;;

@@ -8,11 +8,10 @@ TARGETS=($TOOLS app)
 LABEL[app]="Goodnotes Reader"
 FAILURE="not registered or could not be removed, check"
 typeset -A CHANGES=(
-  claude-code "claude plugin uninstall $PLUGIN"
-  claude-desktop "${CONFIG[claude-desktop]/#$HOME/~}"
+  claude "app: ${CONFIG[claude]/#$HOME/~}, terminal: claude plugin uninstall $PLUGIN"
   codex "codex mcp remove (~/.codex/config.toml)"
   gemini "gemini mcp remove -s user (~/.gemini/settings.json)"
-  antigravity "agy mcp remove or ${CONFIG[antigravity]/#$HOME/~}"
+  antigravity "${CONFIG[antigravity]/#$HOME/~}"
   opencode "${CONFIG[opencode]/#$HOME/~}"
   vscode "${CONFIG[vscode]/#$HOME/~}"
   cursor "${CONFIG[cursor]/#$HOME/~}"
@@ -35,18 +34,19 @@ usage() {
 
 unregister() {
   case $1 in
-    claude-code)
-      claude plugin uninstall "$PLUGIN"
-      claude plugin marketplace remove goodnotes-reader >/dev/null 2>&1 || true ;;
-    codex) codex mcp remove "$NAME" ;;
+    claude)
+      local failed=0
+      if has claude; then
+        claude plugin uninstall "$PLUGIN" || failed=1
+        claude plugin marketplace remove "$NAME" || true
+      fi
+      edit_json remove "$CONFIG[claude]" mcpServers && return $failed ;;
+    codex) "$(cli codex)" mcp remove "$NAME" ;;
     gemini) gemini mcp remove -s user "$NAME" ;;
-    antigravity)
-      if has agy; then
-        agy mcp remove "$NAME"
-      else
-        edit_json remove "$CONFIG[antigravity]" mcpServers
-      fi ;;
-    opencode) edit_json remove "$CONFIG[opencode]" mcp && edit_json remove "${CONFIG[opencode]%c}" mcp ;;
+    opencode)
+      for file in "$CONFIG[opencode]" "${CONFIG[opencode]%c}"; do
+        edit_json remove "$file" mcp && edit_json remove "$file" mcp.servers || return
+      done ;;
     vscode) edit_json remove "$CONFIG[vscode]" servers ;;
     app)
       [[ -x $SERVER ]] && "$SERVER" revoke
@@ -69,7 +69,4 @@ run_for_selected unregister
 step "Done. Restart the AI tools you changed."
 if (( ${selected[(Ie)app]} )) && [[ ! -e $APP ]]; then
   print "You can delete ${ROOT/#$HOME/~} now."
-fi
-if ! has claude && [[ -d /Applications/Claude.app ]]; then
-  print "Claude Code in the Claude app: run /plugin uninstall $PLUGIN"
 fi

@@ -36,6 +36,8 @@ jobs:
           test "$(jq -c .mcpServers "$HOME/.cursor/mcp.json")" = '{"mine":{"command":"x"},"goodnotes-reader":{"command":"/other"}}'
           zsh -c 'source lib/common.zsh; edit_json add "$CONFIG[windsurf]" mcpServers && edit_json remove "$CONFIG[windsurf]" mcpServers'
           test "$(jq -c .mcpServers "$HOME/.codeium/windsurf/mcp_config.json")" = '{}'
+          zsh -c 'source lib/common.zsh; edit_json add "$CONFIG[devin]" mcp.servers'
+          test "$(jq -r '.mcp.servers["goodnotes-reader"].args[0]' "$HOME/.config/devin/mcp_config.json")" = mcp
           before=$(jq -r .version plugin/.claude-plugin/plugin.json)
           after=$(zsh lib/bump-version.zsh minor)
           test "$(jq -r .version plugin/.claude-plugin/plugin.json)" = "$after"
