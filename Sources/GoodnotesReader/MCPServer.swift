@@ -86,7 +86,7 @@ enum MCPServer {
     ]
     private static let toolNames = Set(tools.compactMap { $0["name"] as? String })
 
-    static let repository = "https://github.com/Buttergipfeli/goodnotes-reader"
+    static let repository = "https://github.com/Buttergipfeli/goodnotes-reader-mcp"
 
     static func installationInfo(source: String?, includeShared: Bool) -> String {
         let sharedSetting = """

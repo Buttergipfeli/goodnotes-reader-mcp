@@ -1,6 +1,6 @@
-# Goodnotes Reader
+# Goodnotes Reader: MCP server for Goodnotes on Mac
 
-Lets your AI coding tool search, read and see your Goodnotes notebooks on your Mac. Read-only, no network, access is limited to the Goodnotes folder you approve.
+An MCP server that connects Claude, Claude Code, Codex, Cursor and other AI tools to the Goodnotes notebooks on your Mac. They can search, read and see your handwritten notes and annotated PDFs. Read-only, no network, access is limited to the Goodnotes folder you approve.
 
 - **Text:** titles, recognized handwriting, typed text, PDF text, outlines and audio transcripts of the whole library, in milliseconds.
 - **Pages as images:** your AI tool finds the right page through the text and then looks at just that page, with handwriting, highlights, shapes, text boxes, sticky notes, tape and inserted images on top of the PDF or paper. It can zoom in and can also show the original without annotations.
@@ -8,6 +8,14 @@ Lets your AI coding tool search, read and see your Goodnotes notebooks on your M
 > Unofficial. Not affiliated with or endorsed by Goodnotes Ltd. "Goodnotes" is a trademark of Goodnotes Ltd.
 >
 > A private project, provided as is: no warranty, no guaranteed support and no guarantee that it protects you from every security risk. You use it at your own risk, see [LICENSE](LICENSE).
+
+## What you can ask
+
+- "Search my Goodnotes for gradient descent and explain my notes on it."
+- "Look at page 12 of my statistics notebook. Is my handwritten solution correct?"
+- "Summarize what I highlighted in chapter 3 of this PDF."
+
+Goodnotes also has an [official connector](https://claude.com/marketplace/connectors/goodnotes), which creates new documents and diagrams from a chat. Goodnotes Reader does the opposite: it reads the notebooks you already have.
 
 ## Install
 
@@ -20,13 +28,13 @@ Claude, Codex, Gemini CLI, Antigravity, OpenCode, VS Code (Copilot), Cursor, Win
 Recommended, installs into `~/.goodnotes-reader`:
 
 ```bash
-git clone https://github.com/Buttergipfeli/goodnotes-reader ~/.goodnotes-reader && ~/.goodnotes-reader/install.sh
+git clone https://github.com/Buttergipfeli/goodnotes-reader-mcp ~/.goodnotes-reader && ~/.goodnotes-reader/install.sh
 ```
 
 Custom folder, replace `/your/folder`:
 
 ```bash
-git clone https://github.com/Buttergipfeli/goodnotes-reader /your/folder && /your/folder/install.sh
+git clone https://github.com/Buttergipfeli/goodnotes-reader-mcp /your/folder && /your/folder/install.sh
 ```
 
 The script builds the app, asks for [folder access](#folder-access) and lists the AI tools it found. Pick them by number (`1` = all). Restart them and ask about your notes.
@@ -52,7 +60,7 @@ Before an edit, the previous JSON file is saved next to it as `<name>.goodnotes-
 Any other tool that supports MCP. First install only the app:
 
 ```bash
-git clone https://github.com/Buttergipfeli/goodnotes-reader ~/.goodnotes-reader && ~/.goodnotes-reader/install.sh --app-only
+git clone https://github.com/Buttergipfeli/goodnotes-reader-mcp ~/.goodnotes-reader && ~/.goodnotes-reader/install.sh --app-only
 ```
 
 Then add this to the tool's MCP settings and replace `YOUR_NAME` with your macOS user name (`whoami` prints it). Most tools keep them in a JSON file, the tool's docs say where:
@@ -113,7 +121,7 @@ When excluded, shared notebooks do not show up in any result, names included. Th
 Goodnotes has no interface for exporting pages, so Goodnotes Reader reads its private file format. A Goodnotes update can change that format at any time. If that happens, nothing else breaks: text search and the original pages keep working, and your AI tool gets a message that tells it what is wrong. Then:
 
 1. [Update](#update) Goodnotes Reader and try again.
-2. If it still fails, [open an issue](https://github.com/Buttergipfeli/goodnotes-reader/issues) with the message and your Goodnotes version. Please do not include note content. There is no guarantee for a fix.
+2. If it still fails, [open an issue](https://github.com/Buttergipfeli/goodnotes-reader-mcp/issues) with the message and your Goodnotes version. Please do not include note content. There is no guarantee for a fix.
 
 Two things look slightly different from Goodnotes: pencil strokes are smooth instead of grainy, and tape has no shadow. Notebooks and folders in the Goodnotes trash are never read.
 
@@ -125,7 +133,7 @@ There is no automatic update and the app never goes online. Update when you want
 ~/.goodnotes-reader/update.sh
 ```
 
-This installs the latest [release](https://github.com/Buttergipfeli/goodnotes-reader/releases). To pin a release, name it: `update.sh v0.3.0`. `update.sh --help` lists all releases.
+This installs the latest [release](https://github.com/Buttergipfeli/goodnotes-reader-mcp/releases). To pin a release, name it: `update.sh v0.3.0`. `update.sh --help` lists all releases.
 
 Or just ask your AI tool to "update Goodnotes Reader" (or uninstall it). The server tells it where it is installed and which command to run, and the tool asks you before running it.
 

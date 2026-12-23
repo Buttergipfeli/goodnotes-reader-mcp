@@ -1,10 +1,18 @@
 {
   "name": "goodnotes-reader",
   "version": "0.3.4",
-  "description": "Read-only access to your Goodnotes notebooks on macOS. Unofficial, not affiliated with Goodnotes Ltd.",
+  "description": "MCP server for Goodnotes on Mac: search, read and see your notebooks. Read-only and unofficial, not affiliated with Goodnotes Ltd.",
   "author": {
     "name": "Buttergipfeli"
   },
-  "repository": "https://github.com/Buttergipfeli/goodnotes-reader",
-  "license": "MIT"
+  "repository": "https://github.com/Buttergipfeli/goodnotes-reader-mcp",
+  "license": "MIT",
+  "keywords": [
+    "goodnotes",
+    "mcp",
+    "handwriting",
+    "notes",
+    "pdf",
+    "macos"
+  ]
 }
