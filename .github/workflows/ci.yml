@@ -21,6 +21,8 @@ jobs:
           persist-credentials: false
       - name: Toolchain
         run: swift --version
+      - name: Check installer syntax
+        run: zsh -n install.sh
       - name: Test
         run: swift test
       - name: Build release app bundle
