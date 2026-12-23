@@ -57,8 +57,10 @@ extension GoodnotesLibrary {
     }
 
     static let repairAdvice = """
-    Tell the user about this problem. Goodnotes may have changed its private file format. First suggest updating Goodnotes \
-    Reader (installation_info has the command), restarting the AI tool and trying again. If the problem stays, suggest \
+    Tell the user about this problem. If Goodnotes is being updated or was just updated, it may still be converting its data: \
+    ask the user to open Goodnotes once, wait a minute and try again. Otherwise Goodnotes may have changed its private file \
+    format. Then suggest updating Goodnotes Reader (installation_info has the command), restarting the AI tool and trying \
+    again. If the problem stays, suggest \
     opening an issue at \(MCPServer.repository)/issues with the message above and the Goodnotes version, without any note \
     content. Only open an issue yourself when the user agrees.
     """

@@ -14,7 +14,7 @@ enum GoodnotesError: LocalizedError {
         case .passwordProtected: "This notebook is password protected in Goodnotes. Its content is not shared."
         case .noSuchPage(let count): "No pages in the requested range, the notebook has \(count) pages."
         case .emptyRegion: "The region is empty. x, y, width and height are fractions of the page between 0 and 1."
-        case .busy: "Goodnotes is saving right now and has locked its data. Try again in a few seconds."
+        case .busy: "Goodnotes has locked its data because it is saving or finishing an update right now. Nothing is broken. Try again in a few seconds, or tell the user to wait until Goodnotes is done."
         case .imagesNeedAccess: "Page images need access to the whole Goodnotes folder. Ask the user to open ~/Applications/GoodnotesReader.app once and click \"Grant Read Access\", then restart their AI tool. Text search and read_notebook keep working without it."
         }
     }

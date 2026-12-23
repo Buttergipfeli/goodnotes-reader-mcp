@@ -83,13 +83,18 @@ install_app() {
     swift build -c release --package-path "$ROOT" --scratch-path "$BUILD_DIR"
     binary=$BUILD_DIR/release/GoodnotesReader
   fi
-  mkdir -p "$APP/Contents/MacOS"
-  rm -f "$SERVER"
-  cp "$binary" "$SERVER"
-  cp "$ROOT/Resources/Info.plist" "$APP/Contents/Info.plist"
-  plutil -replace GoodnotesReaderSource -string "$ROOT" "$APP/Contents/Info.plist"
+  local stage=${APP:h}/.goodnotes-reader-mcp.new
+  local new=$stage/${APP:t}
+  rm -rf "$stage"
+  mkdir -p "$new/Contents/MacOS"
+  cp "$binary" "$new/Contents/MacOS/"
+  cp "$ROOT/Resources/Info.plist" "$new/Contents/"
+  plutil -replace GoodnotesReaderSource -string "$ROOT" "$new/Contents/Info.plist"
   codesign --force --options runtime --sign "$CODESIGN_IDENTITY" \
-    --entitlements "$ROOT/Resources/GoodnotesReader.entitlements" "$APP"
+    --entitlements "$ROOT/Resources/GoodnotesReader.entitlements" "$new"
+  [[ ! -e $APP ]] || mv "$APP" "$stage/old"
+  mv "$new" "$APP"
+  rm -rf "$stage"
 }
 
 grant_access() {
