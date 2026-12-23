@@ -1,6 +1,6 @@
 {
   "name": "goodnotes-reader",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Read-only access to your Goodnotes notebooks on macOS. Unofficial, not affiliated with Goodnotes Ltd.",
   "author": {
     "name": "Buttergipfeli"
