@@ -5,7 +5,7 @@ Lets Claude, Claude Code, Codex, Cursor and other AI tools search, read and see 
 - ✍️ **Reads your handwriting.** Your AI tool can search and read your handwritten notes, not just typed text. If a word is unclear, it can look at the page itself.
 - 👀 **Sees your pages like you do.** Formulas, sketches, highlights and your notes on PDFs, as they look in Goodnotes.
 - 🔎 **Searches across your notebooks.** Handwriting, typed text, PDFs and audio transcripts in one search.
-- ⚡ **No exporting by hand.** Just ask, your AI tool finds the right notebook and page.
+- ⚡ **No exports, no copies, no cache.** Just ask, your AI tool finds the right notebook and page. Only what it needs is read, directly from Goodnotes. There is no backup to create first and nothing that fills up your disk.
 
 > Unofficial, not affiliated with or endorsed by Goodnotes Ltd. "Goodnotes" is a trademark of Goodnotes Ltd. Provided as is, without warranty or guaranteed support, use at your own risk ([LICENSE](LICENSE)).
 
