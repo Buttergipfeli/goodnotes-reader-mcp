@@ -8,6 +8,10 @@ Lets your AI coding tool search and read your Goodnotes notebooks on your Mac. R
 
 Requires macOS 14+, [Goodnotes for Mac](https://apps.apple.com/app/id1444383602) and the Xcode Command Line Tools (`xcode-select --install`).
 
+### Supported AI tools
+
+Claude Code, Claude Desktop, Codex, Gemini CLI, Antigravity, OpenCode, VS Code (Copilot), Cursor, Windsurf and Devin Desktop.
+
 Recommended, installs into `~/.goodnotes-reader`:
 
 ```bash
@@ -20,15 +24,7 @@ Custom folder, replace `/your/folder`:
 git clone https://github.com/Buttergipfeli/goodnotes-reader /your/folder && /your/folder/install.sh
 ```
 
-A dialog opens with the Goodnotes folder already selected:
-
-```
-~/Library/Containers/com.goodnotesapp.x/Data/Library/Databases
-```
-
-Click **Grant Read Access**. macOS protects every app's data, so Goodnotes Reader can only read your notes after you approve this one folder. The approval is read-only, covers nothing else on your Mac and goes to Goodnotes Reader alone, never to your AI tools.
-
-Then pick your AI tools by number (`1` = all found). Restart them and ask about your notes.
+The script builds the app, asks for [folder access](#folder-access) and lists the AI tools it found. Pick them by number (`1` = all). Restart them and ask about your notes.
 
 To skip the list, name the tools: `install.sh all` or e.g. `install.sh claude-code codex`. `install.sh --help` shows every option.
 
@@ -45,7 +41,40 @@ To skip the list, name the tools: `install.sh all` or e.g. `install.sh claude-co
 | `windsurf` | `~/.codeium/windsurf/mcp_config.json` |
 | `devin` | `~/.config/devin/mcp_config.json` |
 
-Before an edit, the previous JSON file is saved next to it as `<name>.goodnotes-reader.bak`, your own `.bak` files are never touched. Any other MCP client: add a stdio server with the command `~/Applications/GoodnotesReader.app/Contents/MacOS/GoodnotesReader` and the argument `mcp`.
+Before an edit, the previous JSON file is saved next to it as `<name>.goodnotes-reader.bak`, your own `.bak` files are never touched.
+
+### Other AI tools
+
+Any other tool that supports MCP. First install only the app:
+
+```bash
+git clone https://github.com/Buttergipfeli/goodnotes-reader ~/.goodnotes-reader && ~/.goodnotes-reader/install.sh --app-only
+```
+
+Then add this to the tool's MCP settings and replace `YOUR_NAME` with your macOS user name (`whoami` prints it). Most tools keep them in a JSON file, the tool's docs say where:
+
+```json
+{
+  "mcpServers": {
+    "goodnotes": {
+      "command": "/Users/YOUR_NAME/Applications/GoodnotesReader.app/Contents/MacOS/GoodnotesReader",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+Restart the tool and ask about your notes.
+
+### Folder access
+
+During the install a dialog opens with the Goodnotes folder already selected:
+
+```
+~/Library/Containers/com.goodnotesapp.x/Data/Library/Databases
+```
+
+Click **Grant Read Access**. macOS protects every app's data, so Goodnotes Reader can only read your notes after you approve this one folder. The approval is read-only, covers nothing else on your Mac and goes to Goodnotes Reader alone, never to your AI tools.
 
 ## Update
 
