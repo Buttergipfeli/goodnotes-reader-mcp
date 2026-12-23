@@ -23,7 +23,7 @@ jobs:
         run: swift --version
       - name: Check installer syntax
         run: |
-          for script in install.sh uninstall.sh update.sh lib/*.zsh; do zsh -n "$script"; done
+          for script in get.sh install.sh uninstall.sh update.sh lib/*.zsh; do zsh -n "$script"; done
           ./install.sh --help
           ./uninstall.sh --help
           ./update.sh --help
@@ -56,3 +56,19 @@ jobs:
           cp Resources/Info.plist "$APP/Contents/Info.plist"
           codesign --force --options runtime --sign - --entitlements Resources/GoodnotesReader.entitlements "$APP"
           codesign --verify --strict "$APP"
+      - name: Install the ready-made app without Xcode tools
+        env:
+          DEVELOPER_DIR: /nonexistent
+        run: |
+          export HOME="$RUNNER_TEMP/student"
+          export GOODNOTES_READER_RELEASES="file://$RUNNER_TEMP/releases"
+          zsh lib/package.zsh .build/release/GoodnotesReader "$RUNNER_TEMP/releases/latest/download"
+          zsh -c "$(curl -fsSL "$GOODNOTES_READER_RELEASES/latest/download/get.sh")" get --help
+          cd "$HOME/.goodnotes-reader-mcp"
+          test "$(bin/GoodnotesReader --help | head -1)" = "Usage:"
+          sed '/^shared=/,$d' install.sh > functions.zsh
+          zsh -c 'source ./functions.zsh; install_app; selected=(cursor); run_for_selected register'
+          test "$(jq -r '.mcpServers["goodnotes-reader-mcp"].type' "$HOME/.cursor/mcp.json")" = stdio
+          codesign --verify --strict "$HOME/Applications/GoodnotesReader.app"
+          echo damaged >> "$RUNNER_TEMP/releases/latest/download/goodnotes-reader-mcp.tar.gz"
+          if zsh get.sh --help; then exit 1; fi

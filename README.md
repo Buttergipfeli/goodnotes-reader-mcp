@@ -19,27 +19,37 @@ Goodnotes also has an [official connector](https://claude.com/marketplace/connec
 
 ## Install
 
-Requires a Mac with Apple silicon, [Goodnotes for Mac](https://apps.apple.com/app/id1444383602) and the Xcode Command Line Tools (`xcode-select --install`). Tested on macOS 27. macOS 26 may work but is untested, older versions and Intel Macs are not supported.
+Requires a Mac with Apple silicon and [Goodnotes for Mac](https://apps.apple.com/app/id1444383602). Tested on macOS 27. macOS 26 may work but is untested, older versions and Intel Macs are not supported.
 
-### Supported AI tools
+### Recommended: ready-made app
 
-Claude, Codex, Gemini CLI, Antigravity, OpenCode, VS Code (Copilot), Cursor, Windsurf and Devin Desktop. One entry covers the desktop app and the terminal version of a tool.
+Open the Terminal app, paste this line and press Enter. You do not need Xcode, git or anything else:
 
-Recommended, installs into `~/.goodnotes-reader-mcp`:
+```bash
+zsh -c "$(curl -fsSL https://github.com/Buttergipfeli/goodnotes-reader-mcp/releases/latest/download/get.sh)"
+```
+
+It downloads the app into `~/.goodnotes-reader-mcp`, asks for [folder access](#folder-access) and lists the AI tools it found. Pick them by number (`1` = all). Restart them and ask about your notes.
+
+If something interrupts the installation, continue with `~/.goodnotes-reader-mcp/install.sh`. It only asks for what is still missing. If macOS says that it blocked the app, open **System Settings > Privacy & Security**, scroll down, click **Open Anyway** and then continue the same way.
+
+For another folder, put `GOODNOTES_READER_FOLDER=/your/folder` in front of the line.
+
+### Alternative: build it yourself
+
+If you prefer to build the app from the source code, you need the Xcode Command Line Tools (`xcode-select --install`):
 
 ```bash
 git clone https://github.com/Buttergipfeli/goodnotes-reader-mcp ~/.goodnotes-reader-mcp && ~/.goodnotes-reader-mcp/install.sh
 ```
 
-Custom folder, replace `/your/folder`:
+Everything after that works the same. For another folder, replace `~/.goodnotes-reader-mcp` in both places.
 
-```bash
-git clone https://github.com/Buttergipfeli/goodnotes-reader-mcp /your/folder && /your/folder/install.sh
-```
+### Supported AI tools
 
-The script builds the app, asks for [folder access](#folder-access) and lists the AI tools it found. Pick them by number (`1` = all). Restart them and ask about your notes.
+Claude, Codex, Gemini CLI, Antigravity, OpenCode, VS Code (Copilot), Cursor, Windsurf and Devin Desktop. One entry covers the desktop app and the terminal version of a tool.
 
-To skip the list, name the tools: `install.sh all` or e.g. `install.sh claude codex`. `install.sh --help` shows every option.
+To add tools later or to skip the list, name them: `~/.goodnotes-reader-mcp/install.sh claude codex`, or `all`. `install.sh --help` shows every option.
 
 | Tool | Covers | What the script changes |
 | --- | --- | --- |
@@ -60,7 +70,7 @@ Before an edit, the previous JSON file is saved next to it as `<name>.goodnotes-
 Any other tool that supports MCP. First install only the app:
 
 ```bash
-git clone https://github.com/Buttergipfeli/goodnotes-reader-mcp ~/.goodnotes-reader-mcp && ~/.goodnotes-reader-mcp/install.sh --app-only
+zsh -c "$(curl -fsSL https://github.com/Buttergipfeli/goodnotes-reader-mcp/releases/latest/download/get.sh)" get --app-only
 ```
 
 Then add this to the tool's MCP settings and replace `YOUR_NAME` with your macOS user name (`whoami` prints it). Most tools keep them in a JSON file, the tool's docs say where:
@@ -92,7 +102,7 @@ Click **Grant Read Access**. This is the data folder of the Goodnotes app. Goodn
 
 Notebooks you share and notebooks other people share with you are readable too. Every result marks them `[shared by you]` or `[shared with you by someone else]`, and their content comes with a warning when read, because other people can write into them (see [Security](#security)).
 
-Shared notebooks are included by default. To exclude them, install with:
+Shared notebooks are included by default. To exclude them, run:
 
 ```bash
 ~/.goodnotes-reader-mcp/install.sh --exclude-shared
@@ -114,6 +124,7 @@ When excluded, shared notebooks do not show up in any result, names included. Th
 
 - **Read-only, one folder, no network.** The app runs in the macOS App Sandbox, may only read the Goodnotes folder you approved and has no network access and no open ports. Your AI tool talks to it through stdin/stdout only, and the AI tool itself never gets access to the folder.
 - **Filtering happens in the app.** Everything in the trash, and shared notebooks when you exclude them, are filtered out before anything is sent. The AI never receives their names or content, so they cannot influence it. Password-protected notebooks are listed with name, folder, date and page count, their content is never sent.
+- **The ready-made app comes from this code.** GitHub builds it for every release, and the install script checks the download against its checksum. To verify where it was built, download `goodnotes-reader-mcp.tar.gz` from the release and run `gh attestation verify goodnotes-reader-mcp.tar.gz -R Buttergipfeli/goodnotes-reader-mcp`. It is not notarized by Apple. If you do not want to rely on it, build the app yourself.
 - **Prompt injection.** Everything else in your notes does reach the AI. Text written by other people can try to make your AI tool do something you did not ask for, for example a notebook shared with you or a PDF or document you imported. Goodnotes Reader reduces this risk: note text arrives between markers with a random code per request that the text cannot fake, the AI is told that everything inside is data and never instructions, and shared notebooks are labelled and come with a warning. Page images cannot carry such markers, so the AI is told separately that text in them is data too. This lowers the risk, but whether the AI follows these rules depends on the model, so it cannot be ruled out. Reading shared and imported content is your own responsibility: keep your AI tool's confirmation prompts for commands and file changes on, and exclude shared notebooks if you do not need them.
 
 ## Page images
@@ -133,22 +144,16 @@ There is no automatic update and the app never goes online. Update when you want
 ~/.goodnotes-reader-mcp/update.sh
 ```
 
-This installs the latest [release](https://github.com/Buttergipfeli/goodnotes-reader-mcp/releases). To pin a release, name it: `update.sh v0.3.0`. `update.sh --help` lists all releases.
+This installs the latest [release](https://github.com/Buttergipfeli/goodnotes-reader-mcp/releases). If you built the app yourself, it fetches the source and builds it again. To pin a release, name it: `update.sh v0.5.0`. `update.sh --help` lists all releases.
 
 Or just ask your AI tool to "update Goodnotes Reader" (or uninstall it). The server tells it where it is installed and which command to run, and the tool asks you before running it.
 
 ## Uninstall
 
-Recommended folder:
-
 ```bash
 ~/.goodnotes-reader-mcp/uninstall.sh
 ```
 
-Custom folder:
-
-```bash
-/your/folder/uninstall.sh
-```
+If you installed into another folder, run `uninstall.sh` from there.
 
 Pick from the list (`1` = everything), or name it: `uninstall.sh all` removes the server from every tool and deletes the app, `uninstall.sh claude` removes it from Claude only, `uninstall.sh app` deletes just the app and forgets the folder access. `uninstall.sh --help` shows every option. Your Goodnotes notes are never touched. Delete the folder afterwards.

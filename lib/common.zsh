@@ -1,6 +1,7 @@
 APP="$HOME/Applications/GoodnotesReader.app"
 SERVER="$APP/Contents/MacOS/GoodnotesReader"
 NAME=goodnotes-reader-mcp
+REPOSITORY=Buttergipfeli/goodnotes-reader-mcp
 PLUGIN=goodnotes-reader-mcp@goodnotes-reader-mcp
 
 CLAUDE_APP=/Applications/Claude.app
@@ -33,45 +34,35 @@ typeset -A BUNDLED_CLI=(
 )
 
 EDIT_JSON='
-import json, os, shutil, sys
-action, path, root, name, server = sys.argv[1:6]
-extra = dict(zip(sys.argv[6::2], sys.argv[7::2]))
-exists = os.path.exists(path) and os.path.getsize(path) > 0
-data = {}
-if exists:
-    with open(path) as f:
-        data = json.load(f)
-servers = data
-for key in root.split("."):
-    servers = servers.setdefault(key, {})
-current = servers.get(name)
-if current is not None:
-    command = current.get("command")
-    if server not in (command if isinstance(command, list) else [command]):
-        sys.exit(f"{name} in {path} belongs to another program, left unchanged")
-if action == "remove":
-    if current is None:
-        sys.exit(0)
-    del servers[name]
-else:
-    servers[name] = {**extra, "command": server, "args": ["mcp"]}
-if exists:
-    shutil.copy2(path, path + ".goodnotes-reader-mcp.bak")
-path = os.path.realpath(path)
-new = path + ".goodnotes-reader-mcp.new"
-os.makedirs(os.path.dirname(path), exist_ok=True)
-if exists:
-    shutil.copy2(path, new)
-with open(new, "w") as f:
-    json.dump(data, f, indent=2, ensure_ascii=False)
-    f.write("\n")
-os.replace(new, path)
+  ($root | split(".")) as $path | getpath($path + [$name]) as $current
+  | if $current != null and ([$current.command] | flatten | index($server) | not) then error("belongs to another program")
+    elif $action == "remove" then delpaths([$path + [$name]])
+    else setpath($path + [$name]; (if $type == "" then {} else {type: $type} end) + {command: $server, args: ["mcp"]}) end
 '
 
 step() { print -P "%B==> ${1//\%/%%}%b" }
 cli() { whence -p "$1" || { [[ -x ${BUNDLED_CLI[$1]:-} ]] && print -r -- "$BUNDLED_CLI[$1]" } }
 has() { cli "$1" >/dev/null }
-edit_json() { /usr/bin/python3 -I -c "$EDIT_JSON" "$1" "$2" "$3" "$NAME" "$SERVER" "${@:4}" }
+require_build_tools() {
+  local tools=$(xcode-select -p 2>/dev/null)
+  [[ -z $tools || ! -d $tools ]] || return 0
+  print "This is the source version, it needs the Xcode Command Line Tools to build the app."
+  print "Install them with: xcode-select --install"
+  print "Or use the ready-made app, which works without them: https://github.com/$REPOSITORY#install"
+  exit 1
+}
+edit_json() {
+  local action=$1 file=$2 root=$3 type=${4:-} target=${2:A} old='{}' new
+  [[ ! -s $file ]] || old=$(<$file)
+  old=$(print -r -- "$old" | jq .) || return
+  new=$(print -r -- "$old" | jq --arg action "$action" --arg root "$root" --arg name "$NAME" --arg server "$SERVER" --arg type "$type" "$EDIT_JSON") || return
+  [[ $new != $old ]] || return 0
+  mkdir -p "${target:h}" || return
+  if [[ -s $file ]]; then
+    cp -p "$file" "$file.$NAME.bak" && cp -p "$target" "$target.$NAME.new" || return
+  fi
+  print -r -- "$new" > "$target.$NAME.new" && mv -f "$target.$NAME.new" "$target"
+}
 
 is_installed() {
   case $1 in

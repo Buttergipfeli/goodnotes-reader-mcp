@@ -115,7 +115,7 @@ enum MCPServer {
         Uninstall everything: \(folder)/uninstall.sh all, then delete \(folder)
         \(sharedSetting)
 
-        \(caution) The scripts fetch from GitHub with git, build the app with swift and may open a macOS dialog, so run them in a normal terminal session outside any command sandbox. The user has to restart their AI tools afterwards.
+        \(caution) The scripts download from GitHub, may build the app and may open a macOS dialog, so run them in a normal terminal session outside any command sandbox. The user has to restart their AI tools afterwards.
         Release notes: \(repository)/releases
         """
     }

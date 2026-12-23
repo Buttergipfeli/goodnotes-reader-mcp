@@ -8,7 +8,6 @@ MINIMUM_MACOS=26
 TESTED_MACOS=27
 BUILD_DIR=${BUILD_DIR:-$ROOT/.build}
 CODESIGN_IDENTITY=${CODESIGN_IDENTITY:--}
-VSCODE_ENTRY='import json, sys; print(json.dumps({"name": sys.argv[1], "type": "stdio", "command": sys.argv[2], "args": ["mcp"]}))'
 TARGETS=($TOOLS)
 FAILURE="add manually: $SERVER mcp"
 typeset -A CHANGES=(
@@ -29,7 +28,7 @@ usage() {
   print "Installs Goodnotes Reader to ~/Applications, asks for read access to the Goodnotes"
   print "folder and registers its MCP server with the chosen AI tools. Without arguments you"
   print "pick the tools from a numbered list. \"all\" selects every tool found on this Mac."
-  print -- "--app-only rebuilds the app and leaves the AI tools as they are."
+  print -- "--app-only installs only the app and leaves the AI tools as they are."
   print -- "--exclude-shared hides notebooks shared with or by you from AI tools, --include-shared"
   print "shows them again (the default). Shared notebooks can contain text by other people."
   print "Edited JSON files keep a .goodnotes-reader-mcp.bak copy. Undo everything with uninstall.sh."
@@ -53,8 +52,8 @@ register() {
       local opencode="$(cli opencode)" flags=()
       "$opencode" mcp add --help 2>&1 | grep -q -- --global && flags=(--global)
       (cd "$HOME" && "$opencode" mcp add $flags "$NAME" -- "$SERVER" mcp) ;;
-    vscode) "$(cli code)" --add-mcp "$(/usr/bin/python3 -I -c "$VSCODE_ENTRY" "$NAME" "$SERVER")" ;;
-    cursor) edit_json add "$CONFIG[cursor]" mcpServers type stdio ;;
+    vscode) "$(cli code)" --add-mcp "$(jq -nc --arg name "$NAME" --arg server "$SERVER" '{name: $name, type: "stdio", command: $server, args: ["mcp"]}')" ;;
+    cursor) edit_json add "$CONFIG[cursor]" mcpServers stdio ;;
     *) edit_json add "$CONFIG[$1]" mcpServers ;;
   esac
 }
@@ -74,12 +73,19 @@ check_system() {
 }
 
 install_app() {
+  local binary=$ROOT/bin/GoodnotesReader
   check_system
-  step "Building Goodnotes Reader"
-  swift build -c release --package-path "$ROOT" --scratch-path "$BUILD_DIR"
+  if [[ -x $binary ]]; then
+    step "Installing Goodnotes Reader"
+  else
+    require_build_tools
+    step "Building Goodnotes Reader"
+    swift build -c release --package-path "$ROOT" --scratch-path "$BUILD_DIR"
+    binary=$BUILD_DIR/release/GoodnotesReader
+  fi
   mkdir -p "$APP/Contents/MacOS"
   rm -f "$SERVER"
-  cp "$BUILD_DIR/release/GoodnotesReader" "$SERVER"
+  cp "$binary" "$SERVER"
   cp "$ROOT/Resources/Info.plist" "$APP/Contents/Info.plist"
   plutil -replace GoodnotesReaderSource -string "$ROOT" "$APP/Contents/Info.plist"
   codesign --force --options runtime --sign "$CODESIGN_IDENTITY" \
@@ -89,11 +95,15 @@ install_app() {
 grant_access() {
   "$SERVER" access >/dev/null 2>&1 && return
   step "Click \"Grant Read Access\" in the dialog"
-  open -W "$APP"
+  open -W "$APP" || true
   case $("$SERVER" access || true) in
     full) ;;
     text-only) print "Text search works, page images need access to the whole Goodnotes folder. Run install.sh again to grant it." ;;
-    *) print "No access to the Goodnotes folder. Run install.sh again."; exit 1 ;;
+    *)
+      print "No access to the Goodnotes folder yet, so the installation is not finished."
+      print "If macOS blocked the app: open System Settings > Privacy & Security, scroll down and"
+      print "click \"Open Anyway\". Then continue with: $ROOT/install.sh"
+      exit 1 ;;
   esac
 }
 
