@@ -17,7 +17,7 @@ typeset -A CHANGES=(
   cursor "${CONFIG[cursor]/#$HOME/~}"
   windsurf "${CONFIG[windsurf]/#$HOME/~}"
   devin "${CONFIG[devin]/#$HOME/~}"
-  app "forgets the folder access and settings, deletes ~/Applications/GoodnotesReader.app"
+  app "stops it, forgets the folder access and settings, deletes ~/Applications/GoodnotesReader.app"
 )
 
 usage() {
@@ -50,7 +50,8 @@ unregister() {
     vscode) edit_json remove "$CONFIG[vscode]" servers ;;
     app)
       [[ -x $SERVER ]] && "$SERVER" revoke
-      rm -rf "$APP" ;;
+      rm -rf "$APP"
+      pkill -x GoodnotesReader || true ;;
     *) edit_json remove "$CONFIG[$1]" mcpServers ;;
   esac
 }
