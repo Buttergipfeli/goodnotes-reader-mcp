@@ -20,7 +20,15 @@ Custom folder, replace `/your/folder`:
 git clone https://github.com/Buttergipfeli/goodnotes-reader /your/folder && /your/folder/install.sh
 ```
 
-Click **Grant Read Access** in the dialog, then pick your AI tools by number (`1` = all found). Restart them and ask about your notes.
+A dialog opens with the Goodnotes folder already selected:
+
+```
+~/Library/Containers/com.goodnotesapp.x/Data/Library/Databases
+```
+
+Click **Grant Read Access**. macOS protects every app's data, so Goodnotes Reader can only read your notes after you approve this one folder. The approval is read-only, covers nothing else on your Mac and goes to Goodnotes Reader alone, never to your AI tools.
+
+Then pick your AI tools by number (`1` = all found). Restart them and ask about your notes.
 
 To skip the list, name the tools: `install.sh all` or e.g. `install.sh claude-code codex`. `install.sh --help` shows every option.
 
