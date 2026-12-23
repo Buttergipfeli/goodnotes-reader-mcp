@@ -11,7 +11,12 @@ usage() {
   print -- "--folder   where to keep the scripts for updating and uninstalling, ~/.goodnotes-reader-mcp"
   print "           if you leave it out. The app itself always goes to ~/Applications."
   print -- "--version  a certain release, e.g. v0.5.0, the latest one if you leave it out."
-  print "Everything else goes to install.sh, e.g. all, claude, codex, --exclude-shared or --app-only."
+  print
+  print "Install options, in any order:"
+  print "claude codex gemini antigravity opencode vscode cursor windsurf devin"
+  print "           only these AI tools, or all for every one found. Without names you get a list."
+  print -- "--exclude-shared  hides notebooks shared by or with you."
+  print -- "--app-only        installs only the app and changes no AI tool."
 }
 
 stop() { print -r -- "$1"; exit 1 }
@@ -25,7 +30,9 @@ main() {
         [[ -n ${2:-} ]] || stop "$1 needs a value, see --help."
         if [[ $1 == --folder ]]; then folder=${2:A}; else version=v${2#v}; fi
         shift 2 ;;
-      *) options+=("$1"); shift ;;
+      all|claude|codex|gemini|antigravity|opencode|vscode|cursor|windsurf|devin|--exclude-shared|--include-shared|--app-only)
+        options+=("$1"); shift ;;
+      *) stop "Unknown option: $1. Nothing was installed. To see all options, use --help." ;;
     esac
   done
 

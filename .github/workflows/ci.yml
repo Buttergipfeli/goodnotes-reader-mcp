@@ -63,7 +63,14 @@ jobs:
           export HOME="$RUNNER_TEMP/student"
           export GOODNOTES_READER_RELEASES="file://$RUNNER_TEMP/releases"
           zsh lib/package.zsh .build/release/GoodnotesReader "$RUNNER_TEMP/releases/latest/download"
-          curl -fsSL "$GOODNOTES_READER_RELEASES/latest/download/get.sh" | zsh -s -- --folder "$HOME/reader" no-tool || test $? = 64
+          mkdir -p "$RUNNER_TEMP/fake" && printf '#!/bin/sh\n' > "$RUNNER_TEMP/fake/open" && chmod +x "$RUNNER_TEMP/fake/open"
+          get() { curl -fsSL "$GOODNOTES_READER_RELEASES/latest/download/get.sh" | PATH="$RUNNER_TEMP/fake:$PATH" zsh -s -- --folder "$HOME/reader" "$@"; }
+          for tool in $(zsh -c 'source lib/common.zsh; print $TOOLS'); do grep -q "|$tool|" get.sh; done
+          get --help | grep -q "Usage: get.sh"
+          get cluade | grep -q "Nothing was installed"
+          test ! -e "$HOME/reader"
+          get --app-only | grep -q "the installation is not finished"
+          test ! -e "$HOME/.goodnotes-reader-mcp"
           cd "$HOME/reader"
           test "$(bin/GoodnotesReader --help | head -1)" = "Usage:"
           sed '/^shared=/,$d' install.sh > functions.zsh
@@ -74,6 +81,6 @@ jobs:
           ./uninstall.sh all
           test ! -e "$HOME/reader" && test ! -e "$HOME/Applications/GoodnotesReader.app"
           cd "$HOME"
-          curl -fsSL "$GOODNOTES_READER_RELEASES/latest/download/get.sh" | zsh -s -- --folder "$HOME/reader" no-tool || test $? = 64
+          get --app-only | grep -q "the installation is not finished"
           echo damaged >> "$RUNNER_TEMP/releases/latest/download/goodnotes-reader-mcp.tar.gz"
-          zsh reader/get.sh --folder "$HOME/reader" no-tool | grep -q "download is damaged"
+          get --app-only | grep -q "download is damaged"

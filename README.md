@@ -58,46 +58,114 @@ The [official Goodnotes connector](https://claude.com/marketplace/connectors/goo
 
 ## More options
 
-**Install without shared notebooks**
+<details>
+<summary><b>Options for the ready-made app</b></summary>
+
+#### Install with options
+
+Options go after `zsh -s --`, in any order. For example only Claude and Codex, without shared notebooks:
 
 ```bash
-curl -fsSL https://github.com/Buttergipfeli/goodnotes-reader-mcp/releases/latest/download/get.sh | zsh -s -- --exclude-shared
+curl -fsSL https://github.com/Buttergipfeli/goodnotes-reader-mcp/releases/latest/download/get.sh | zsh -s -- claude codex --exclude-shared
 ```
 
-**Install only for certain AI tools**
+The same into your own folder:
 
 ```bash
-curl -fsSL https://github.com/Buttergipfeli/goodnotes-reader-mcp/releases/latest/download/get.sh | zsh -s -- claude codex
+curl -fsSL https://github.com/Buttergipfeli/goodnotes-reader-mcp/releases/latest/download/get.sh | zsh -s -- claude codex --exclude-shared --folder ~/Tools/goodnotes-reader
 ```
 
-**Install into your own folder**
+| Option | Meaning |
+| --- | --- |
+| `claude codex` … | only these [AI tools](#supported-ai-tools), `all` for every one found. Without names you get the list |
+| `--exclude-shared` | hide shared notebooks |
+| `--folder FOLDER` | where to keep the scripts instead of `~/.goodnotes-reader-mcp` |
+| `--version v0.5.0` | a certain [release](https://github.com/Buttergipfeli/goodnotes-reader-mcp/releases) |
+| `--app-only` | only the app, no AI tools |
 
-```bash
-curl -fsSL https://github.com/Buttergipfeli/goodnotes-reader-mcp/releases/latest/download/get.sh | zsh -s -- --folder ~/Tools/goodnotes-reader
-```
+The app itself is always `~/Applications/GoodnotesReader.app`.
 
-The folder holds the scripts, so you update with `~/Tools/goodnotes-reader/update.sh` and uninstall with `~/Tools/goodnotes-reader/uninstall.sh`. The app itself is always `~/Applications/GoodnotesReader.app`.
+#### Later
 
-**Later**
+With your own folder, use that one instead of `~/.goodnotes-reader-mcp`.
 
 | | |
 | --- | --- |
-| Add an AI tool | `~/.goodnotes-reader-mcp/install.sh cursor` |
-| Remove an AI tool | `~/.goodnotes-reader-mcp/uninstall.sh cursor` |
-| Install a certain [release](https://github.com/Buttergipfeli/goodnotes-reader-mcp/releases) | `~/.goodnotes-reader-mcp/update.sh v0.5.0` |
+| Add AI tools | `~/.goodnotes-reader-mcp/install.sh cursor vscode` |
+| Remove AI tools | `~/.goodnotes-reader-mcp/uninstall.sh cursor vscode` |
+| Switch to a certain release | `~/.goodnotes-reader-mcp/update.sh v0.5.0` |
 | Continue an interrupted installation | `~/.goodnotes-reader-mcp/install.sh` |
 
-If macOS blocks the app: **System Settings > Privacy & Security > Open Anyway**, then continue the installation.
+#### Help
 
-## Build it yourself
+```bash
+curl -fsSL https://github.com/Buttergipfeli/goodnotes-reader-mcp/releases/latest/download/get.sh | zsh -s -- --help
+```
 
-Needs git and the Xcode Command Line Tools (`xcode-select --install`).
+After the installation, `--help` works with every script:
+
+```bash
+~/.goodnotes-reader-mcp/install.sh --help
+```
+
+</details>
+
+<details>
+<summary><b>Build it yourself</b></summary>
+
+You need git and the Xcode Command Line Tools (`xcode-select --install`).
+
+#### Install
 
 ```bash
 git clone https://github.com/Buttergipfeli/goodnotes-reader-mcp ~/.goodnotes-reader-mcp && ~/.goodnotes-reader-mcp/install.sh
 ```
 
-`install.sh`, `update.sh` and `uninstall.sh` work as above, but `update.sh` builds the new release from source. After uninstalling, delete the folder yourself. For your own folder, clone into it.
+1. Click **Continue**, then **Grant Read Access** in the window that opens.
+2. Choose your AI tools by number, `1` for all.
+3. Restart your AI tools and ask about your notes.
+
+#### Install with options
+
+Options go after `install.sh`, in any order. For example only Claude and Codex, without shared notebooks:
+
+```bash
+git clone https://github.com/Buttergipfeli/goodnotes-reader-mcp ~/.goodnotes-reader-mcp && ~/.goodnotes-reader-mcp/install.sh claude codex --exclude-shared
+```
+
+The same into your own folder:
+
+```bash
+git clone https://github.com/Buttergipfeli/goodnotes-reader-mcp ~/Tools/goodnotes-reader && ~/Tools/goodnotes-reader/install.sh claude codex --exclude-shared
+```
+
+#### Update
+
+Builds the latest release from source, or a certain one with `update.sh v0.5.0`.
+
+```bash
+~/.goodnotes-reader-mcp/update.sh
+```
+
+#### Uninstall
+
+```bash
+~/.goodnotes-reader-mcp/uninstall.sh
+```
+
+Choose `1` to remove everything. Then delete the folder `~/.goodnotes-reader-mcp` yourself.
+
+#### Help
+
+```bash
+~/.goodnotes-reader-mcp/install.sh --help
+```
+
+`update.sh --help` and `uninstall.sh --help` work the same way.
+
+</details>
+
+If macOS blocks the app: **System Settings > Privacy & Security > Open Anyway**, then run `~/.goodnotes-reader-mcp/install.sh` to continue.
 
 ## Supported AI tools
 
