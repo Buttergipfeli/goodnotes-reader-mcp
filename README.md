@@ -14,7 +14,7 @@ You need a Mac with Apple silicon and [Goodnotes for Mac](https://apps.apple.com
 curl -fsSL https://github.com/Buttergipfeli/goodnotes-reader-mcp/releases/latest/download/get.sh | zsh
 ```
 
-1. Click **Continue**, then **Grant Read Access** in the window that opens.
+1. Click **Continue**, then **Grant Read Access** in the window that opens. macOS protects your Goodnotes notes, so the app needs your permission to read them. It can only read, never change anything.
 2. Choose your AI tools by number, `1` for all.
 3. Restart your AI tools and ask about your notes.
 
@@ -122,7 +122,7 @@ You need git and the Xcode Command Line Tools (`xcode-select --install`).
 git clone https://github.com/Buttergipfeli/goodnotes-reader-mcp ~/.goodnotes-reader-mcp && ~/.goodnotes-reader-mcp/install.sh
 ```
 
-1. Click **Continue**, then **Grant Read Access** in the window that opens.
+1. Click **Continue**, then **Grant Read Access** in the window that opens. macOS protects your Goodnotes notes, so the app needs your permission to read them. It can only read, never change anything.
 2. Choose your AI tools by number, `1` for all.
 3. Restart your AI tools and ask about your notes.
 
