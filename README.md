@@ -12,6 +12,21 @@ Requires macOS 14+, [Goodnotes for Mac](https://apps.apple.com/app/id1444383602)
 git clone https://github.com/Buttergipfeli/goodnotes-reader && goodnotes-reader/install.sh
 ```
 
-Click **Grant Read Access** in the dialog. The script then registers the MCP server with every tool it finds: Claude Code, Claude Desktop, Codex, Gemini CLI, Antigravity, OpenCode, VS Code (Copilot), Cursor, Windsurf and Devin Desktop. Restart them and ask about your notes.
+Click **Grant Read Access** in the dialog, then pick your AI tools by number (`1` = all found). Restart them and ask about your notes.
 
-Any other MCP client: add a stdio server with the command `~/Applications/GoodnotesReader.app/Contents/MacOS/GoodnotesReader` and the argument `mcp`.
+To skip the list, name the tools: `install.sh all` or e.g. `install.sh claude-code codex`.
+
+| Tool | What the script changes |
+| --- | --- |
+| `claude-code` | `claude plugin install goodnotes-reader` |
+| `claude-desktop` | `~/Library/Application Support/Claude/claude_desktop_config.json` |
+| `codex` | `codex mcp add` |
+| `gemini` | `gemini mcp add -s user` |
+| `antigravity` | `agy mcp add` or `~/.gemini/config/mcp_config.json` |
+| `opencode` | `opencode mcp add` |
+| `vscode` | `code --add-mcp` |
+| `cursor` | `~/.cursor/mcp.json` |
+| `windsurf` | `~/.codeium/windsurf/mcp_config.json` |
+| `devin` | `~/.config/devin/mcp_config.json` |
+
+Edited JSON files keep a `.bak` copy. Any other MCP client: add a stdio server with the command `~/Applications/GoodnotesReader.app/Contents/MacOS/GoodnotesReader` and the argument `mcp`.
