@@ -238,4 +238,4 @@ Then add this to the tool's MCP settings and replace `YOUR_NAME` with the output
 
 ## Problems and ideas
 
-Found a problem or missing a feature? [Open an issue](https://github.com/Buttergipfeli/goodnotes-reader-mcp/issues/new/choose), there is a short form for both. Issues are public, so please leave out the content of your notes.
+Found a problem or missing a feature? [Open an issue](https://github.com/Buttergipfeli/goodnotes-reader-mcp/issues/new/choose), there is a short form for both. Issues are public, so please leave out the content of your notes and anything else that is private.

@@ -5,7 +5,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for your idea! **Issues are public**, so please leave out the content of your notes.
+        Thanks for your idea!
+
+        **Issues are public.** Please leave out the content of your notes and anything else that is private.
   - type: textarea
     id: idea
     attributes:
