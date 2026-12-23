@@ -235,3 +235,7 @@ Then add this to the tool's MCP settings and replace `YOUR_NAME` with the output
 - Tested on macOS 27. macOS 26 may work, older versions and Intel Macs are not supported.
 - Page images rely on Goodnotes' private file format, which an update can change. Text search keeps working then. [Update](#update) Goodnotes Reader first. If that does not help, [open an issue](https://github.com/Buttergipfeli/goodnotes-reader-mcp/issues) with the message and your Goodnotes version, without note content.
 - Pencil strokes look smooth instead of grainy, and tape has no shadow.
+
+## Problems and ideas
+
+Found a problem or missing a feature? [Open an issue](https://github.com/Buttergipfeli/goodnotes-reader-mcp/issues/new/choose), there is a short form for both. Issues are public, so please leave out the content of your notes.

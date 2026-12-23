@@ -1,0 +1,22 @@
+name: 💡 Suggest a feature
+description: An idea or a wish for Goodnotes Reader
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for your idea! **Issues are public**, so please leave out the content of your notes.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do?
+      description: Describe what you want to achieve and what is missing today.
+      placeholder: I would like to export several pages as one PDF, so I can share them with my study group.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: What would you ask your AI tool, and what should happen?
+      placeholder: '"Export pages 10 to 12 of my statistics notebook as a PDF."'
