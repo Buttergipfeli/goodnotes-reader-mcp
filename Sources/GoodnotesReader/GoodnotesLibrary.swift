@@ -12,14 +12,15 @@ enum GoodnotesError: LocalizedError {
 
 struct GoodnotesLibrary {
     static let maxPagesPerRead = 50
-    private static let maxOutputCharacters = 120_000
+    static let defaultPagesPerRead = 20
+    static let maxOutputCharacters = 120_000
 
     let folder: URL
 
     func listNotebooks(nameContains: String?, folderContains: String?, limit: Int, offset: Int) throws -> String {
         let projection = try openProjection()
         let tree = try FolderTree(projection)
-        let protectedIds = try passwordProtectedIds()
+        let protectedIds = try passwordProtectedIds(projection)
         let pageCounts = try projection.rows(
             "SELECT document_id, COUNT(*) AS page_count FROM pages WHERE IFNULL(deleted, 0) = 0 GROUP BY document_id"
         ).reduce(into: [String: Int]()) { counts, row in
@@ -29,8 +30,9 @@ struct GoodnotesLibrary {
         var sql = "SELECT id, name, updated_at FROM documents WHERE IFNULL(deleted, 0) = 0"
         var arguments: [SQLiteArgument] = []
         if let nameContains, !nameContains.isEmpty {
-            sql += " AND name LIKE ? ESCAPE '\\'"
-            arguments.append(.text(Self.likePattern(nameContains)))
+            let filter = Self.textFilter("name", matching: nameContains)
+            sql += " AND \(filter.sql)"
+            arguments += filter.arguments
         }
         sql += " ORDER BY updated_at DESC"
 
@@ -45,7 +47,9 @@ struct GoodnotesLibrary {
         }
 
         let page = notebooks.dropFirst(offset).prefix(limit)
-        guard !page.isEmpty else { return "No notebooks found." }
+        guard !page.isEmpty else {
+            return notebooks.isEmpty ? "No notebooks found." : "No notebooks at offset \(offset), there are \(notebooks.count)."
+        }
         var output = "Notebooks \(offset + 1)-\(offset + page.count) of \(notebooks.count), most recently updated first:\n\n"
         output += page.joined(separator: "\n")
         if offset + page.count < notebooks.count {
@@ -69,12 +73,12 @@ struct GoodnotesLibrary {
     }
 
     func search(query: String, limit: Int) throws -> String {
-        let fullText = try openFullText()
-        let projection = try openProjection()
-        let protectedIds = try passwordProtectedIds()
         let words = query.split(whereSeparator: \.isWhitespace).map(String.init)
         guard !words.isEmpty else { return "The query is empty." }
-        let arguments = words.map { SQLiteArgument.text(Self.likePattern($0)) } + [.integer(limit)]
+        let fullText = try openFullText()
+        let projection = try openProjection()
+        let visibleIds = try Set(projection.rows("SELECT id FROM documents WHERE IFNULL(deleted, 0) = 0").compactMap { $0.string("id") })
+            .subtracting(passwordProtectedIds(projection))
         let pageFilter = "IFNULL(m.is_page_deleted, 0) = 0 AND IFNULL(m.is_doc_deleted, 0) = 0"
 
         let sources: [(kind: String, database: SQLiteDatabase, select: String, column: String)] = [
@@ -86,17 +90,21 @@ struct GoodnotesLibrary {
             ("audio transcript", projection, "SELECT documentId AS document_id, NULL AS page_id, text FROM transcription WHERE 1", "text"),
         ]
 
-        var seen = Set<String>()
         var hits: [(kind: String, documentId: String, pageId: String?, text: String)] = []
         for source in sources where hits.count < limit {
-            let conditions = words.map { _ in " AND \(source.column) LIKE ? ESCAPE '\\'" }.joined()
-            for row in try source.database.rows(source.select + conditions + " LIMIT ?", arguments) {
-                guard let documentId = row.string("document_id"), !protectedIds.contains(documentId) else { continue }
-                let pageId = row.string("page_id")
-                guard seen.insert("\(source.kind)|\(documentId)|\(pageId ?? "")").inserted else { continue }
-                let text = row.string("text") ?? ""
-                hits.append((source.kind, documentId, pageId, source.kind == "handwriting" ? Self.bestRecognitionCandidates(text) : text))
-                if hits.count == limit { break }
+            let filters = words.map { Self.textFilter(source.column, matching: $0) }
+            let sql = source.select + filters.map { " AND \($0.sql)" }.joined() + " GROUP BY 1, 2 LIMIT ? OFFSET ?"
+            let arguments = filters.flatMap(\.arguments)
+            var offset = 0
+            while hits.count < limit {
+                let rows = try source.database.rows(sql, arguments + [.integer(limit), .integer(offset)])
+                for row in rows where hits.count < limit {
+                    guard let documentId = row.string("document_id"), visibleIds.contains(documentId) else { continue }
+                    let text = row.string("text") ?? ""
+                    hits.append((source.kind, documentId, row.string("page_id"), source.kind == "handwriting" ? Self.bestRecognitionCandidates(text) : text))
+                }
+                guard rows.count == limit else { break }
+                offset += limit
             }
         }
         guard !hits.isEmpty else { return "No matches for \"\(query)\"." }
@@ -125,24 +133,26 @@ struct GoodnotesLibrary {
         return output
     }
 
-    func readNotebook(id: String, startPage: Int, endPage: Int) throws -> String {
+    func readNotebook(id: String, startPage: Int, endPage: Int?) throws -> String {
         let projection = try openProjection()
         guard let notebook = try projection.rows(
             "SELECT name, updated_at FROM documents WHERE id = ? AND IFNULL(deleted, 0) = 0", [.text(id)]
         ).first else { throw GoodnotesError.notebookNotFound(id) }
         let name = notebook.string("name") ?? "Untitled"
-        guard try !passwordProtectedIds().contains(id) else {
+        guard try !passwordProtectedIds(projection).contains(id) else {
             return "\"\(name)\" is password protected in Goodnotes. Its content is not shared."
         }
 
         let pageIds = try orderedPageIds(of: id, in: projection)
         let first = max(1, startPage)
-        let last = min(endPage, pageIds.count, first + Self.maxPagesPerRead - 1)
         let path = try FolderTree(projection).path(of: id)
         var output = "# \(name)\nfolder: \(path.isEmpty ? "/" : path), pages: \(pageIds.count), updated: \(Self.format(notebook.double("updated_at")))\n"
+        guard first <= pageIds.count else { return output + "\nNo pages in the requested range." }
+        let last = min(endPage ?? first + Self.defaultPagesPerRead - 1, pageIds.count, first + Self.maxPagesPerRead - 1)
         guard first <= last else { return output + "\nNo pages in the requested range." }
 
         let fullText = try openFullText()
+        var length = output.count
         for number in first...last {
             let pageId = pageIds[number - 1]
             var page = "\n## Page \(number)\n"
@@ -152,10 +162,15 @@ struct GoodnotesLibrary {
             page += try section("PDF text", fullText, "SELECT p.text FROM page_meta m JOIN pdf_text_content p ON p.text_id = m.pdf_text_id WHERE m.page_id = ?", pageId)
             if !page.contains("###") { page += "(no recognized text)\n" }
 
-            if output.count + page.count > Self.maxOutputCharacters {
-                return output + "\nOutput truncated. Continue with start_page \(number)."
+            if length + page.count > Self.maxOutputCharacters {
+                guard number == first else {
+                    return output + "\nOutput truncated. Continue with start_page \(number)."
+                }
+                output += page.prefix(Self.maxOutputCharacters - length) + "\n[Page \(number) is too long and was cut off here.]\n"
+                return number < pageIds.count ? output + "\nContinue with start_page \(number + 1)." : output
             }
             output += page
+            length += page.count
         }
         if last < pageIds.count {
             output += "\nMore pages available: continue with start_page \(last + 1)."
@@ -184,8 +199,13 @@ struct GoodnotesLibrary {
         ).compactMap { $0.string("id") }
     }
 
-    private func passwordProtectedIds() throws -> Set<String> {
-        Set(try openFullText().rows("SELECT document_id FROM document_meta WHERE password_protected = 1").compactMap { $0.string("document_id") })
+    private func passwordProtectedIds(_ projection: SQLiteDatabase) throws -> Set<String> {
+        var ids = Set(try openFullText().rows("SELECT document_id FROM document_meta WHERE password_protected = 1").compactMap { $0.string("document_id") })
+        let columns = try projection.rows("PRAGMA table_info(documents)").compactMap { $0.string("name") }
+        if columns.contains("passwordProtected") {
+            ids.formUnion(try projection.rows("SELECT id FROM documents WHERE passwordProtected = 1").compactMap { $0.string("id") })
+        }
+        return ids
     }
 
     private func openProjection() throws -> SQLiteDatabase {
@@ -196,18 +216,33 @@ struct GoodnotesLibrary {
         try SQLiteDatabase(url: folder.appendingPathComponent("fts.sqlite"))
     }
 
+    static func textFilter(_ column: String, matching word: String) -> (sql: String, arguments: [SQLiteArgument]) {
+        let prefilter = "\(column) GLOB ?"
+        guard word.contains(where: { !$0.isASCII }) else { return (prefilter, [.text(globPattern(word))]) }
+        return ("\(prefilter) AND contains_text(\(column), ?)", [.text(globPattern(word)), .text(word)])
+    }
+
+    static func globPattern(_ word: String) -> String {
+        var pattern = "*"
+        for character in word {
+            let lower = character.lowercased(), upper = character.uppercased()
+            if "*?[".contains(character) {
+                pattern += "[\(character)]"
+            } else if lower.count != 1 || upper.count != 1 {
+                if pattern.last != "*" { pattern += "*" }
+            } else if lower == upper {
+                pattern.append(character)
+            } else {
+                pattern += "[\(upper)\(lower)]"
+            }
+        }
+        return pattern.last == "*" ? pattern : pattern + "*"
+    }
+
     static func bestRecognitionCandidates(_ text: String) -> String {
         text.split(separator: "\u{2722}", omittingEmptySubsequences: false)
             .map { $0.split(separator: "\u{250B}", maxSplits: 1, omittingEmptySubsequences: false).first ?? "" }
             .joined()
-    }
-
-    static func likePattern(_ text: String) -> String {
-        let escaped = text
-            .replacingOccurrences(of: "\\", with: "\\\\")
-            .replacingOccurrences(of: "%", with: "\\%")
-            .replacingOccurrences(of: "_", with: "\\_")
-        return "%\(escaped)%"
     }
 
     static func snippet(of text: String, around query: String, radius: Int = 100) -> String {

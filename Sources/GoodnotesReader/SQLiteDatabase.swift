@@ -56,9 +56,20 @@ final class SQLiteDatabase {
         guard sqlite3_open_v2(url.path, &handle, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else {
             let message = handle.map { String(cString: sqlite3_errmsg($0)) } ?? "unknown error"
             sqlite3_close(handle)
+            handle = nil
             throw SQLiteError(description: "Cannot open \(url.lastPathComponent): \(message)")
         }
         sqlite3_busy_timeout(handle, 3000)
+        sqlite3_create_function_v2(handle, "contains_text", 2, SQLITE_UTF8 | SQLITE_DETERMINISTIC, nil, { context, _, values in
+            guard let values,
+                  let text = sqlite3_value_text(values[0]),
+                  let query = sqlite3_value_text(values[1]) else {
+                sqlite3_result_int(context, 0)
+                return
+            }
+            let found = String(cString: text).range(of: String(cString: query), options: .caseInsensitive) != nil
+            sqlite3_result_int(context, found ? 1 : 0)
+        }, nil, nil, nil)
         _ = try rows("PRAGMA query_only = ON")
     }
 

@@ -6,6 +6,8 @@ final class GoodnotesFixture {
     static let algebra = "DOC-ALGEBRA"
     static let diary = "DOC-DIARY"
     static let trashed = "DOC-TRASHED"
+    static let locked = "DOC-LOCKED"
+    static let long = "DOC-LONG"
 
     let folder: URL
 
@@ -34,7 +36,7 @@ final class GoodnotesFixture {
     }
 
     private static let projection = """
-    CREATE TABLE documents (id TEXT PRIMARY KEY, name TEXT NOT NULL, updated_at DOUBLE NOT NULL, deleted BOOLEAN DEFAULT 0);
+    CREATE TABLE documents (id TEXT PRIMARY KEY, name TEXT NOT NULL, updated_at DOUBLE NOT NULL, deleted BOOLEAN DEFAULT 0, passwordProtected BOOLEAN DEFAULT 0);
     CREATE TABLE folders (id TEXT PRIMARY KEY, name TEXT NOT NULL, deleted BOOLEAN DEFAULT 0);
     CREATE TABLE folder_to_folder_items (id TEXT PRIMARY KEY, parent_folder_id TEXT, item_id TEXT, deleted BOOLEAN DEFAULT 0);
     CREATE TABLE pages (id TEXT PRIMARY KEY, document_id TEXT NOT NULL, position TEXT NOT NULL, deleted BOOLEAN DEFAULT 0);
@@ -47,16 +49,23 @@ final class GoodnotesFixture {
         ('L3', 'F-MATH', 'DOC-ALGEBRA', 0),
         ('L4', 'F-UNI', 'DOC-TRASHED', 0);
     INSERT INTO documents VALUES
-        ('DOC-ALGEBRA', 'Linear Algebra', 1766300000, 0),
-        ('DOC-DIARY', 'Diary', 1766200000, 0),
-        ('DOC-TRASHED', 'Trashed notes', 1766400000, 1);
+        ('DOC-ALGEBRA', 'Linear Algebra', 1766300000, 0, 0),
+        ('DOC-DIARY', 'Diary', 1766200000, 0, 0),
+        ('DOC-TRASHED', 'Trashed notes', 1766400000, 1, 0),
+        ('DOC-LOCKED', 'Locked plans', 1766100000, 0, 1),
+        ('DOC-LONG', 'Long PDF', 1766000000, 0, 0);
     INSERT INTO pages VALUES
         ('P-2', 'DOC-ALGEBRA', 'b', 0),
         ('P-1', 'DOC-ALGEBRA', 'a', 0),
         ('P-GONE', 'DOC-ALGEBRA', 'c', 1),
         ('P-3', 'DOC-ALGEBRA', 'd', 0),
-        ('P-DIARY', 'DOC-DIARY', 'a', 0);
-    INSERT INTO transcription VALUES ('T1', 'DOC-ALGEBRA', 'lecture recording about eigenvectors');
+        ('P-DIARY', 'DOC-DIARY', 'a', 0),
+        ('P-LOCKED', 'DOC-LOCKED', 'a', 0),
+        ('P-LONG-1', 'DOC-LONG', 'a', 0),
+        ('P-LONG-2', 'DOC-LONG', 'b', 0);
+    INSERT INTO transcription VALUES
+        ('T1', 'DOC-ALGEBRA', 'lecture recording about eigenvectors'),
+        ('T2', 'DOC-TRASHED', 'trashed recording about quaternions');
     """
 
     private static let fullText = """
@@ -76,14 +85,26 @@ final class GoodnotesFixture {
         ('P-2', 'DOC-ALGEBRA', 1, 0, 0),
         ('P-GONE', 'DOC-ALGEBRA', NULL, 0, 1),
         ('P-3', 'DOC-ALGEBRA', NULL, 0, 0),
-        ('P-DIARY', 'DOC-DIARY', NULL, 0, 0);
+        ('P-DIARY', 'DOC-DIARY', NULL, 0, 0),
+        ('P-LOCKED', 'DOC-LOCKED', NULL, 0, 0),
+        ('P-LONG-1', 'DOC-LONG', 2, 0, 0),
+        ('P-LONG-2', 'DOC-LONG', NULL, 0, 0);
     INSERT INTO annotation_text_content (page_id, text) VALUES
         ('P-1', 'Vector✢ ┋ ┋ ✢spaces┋spaccs┋Spaces'),
         ('P-2', 'Matrlx┋Matrix✢ ┋ ┋ ✢rank'),
         ('P-GONE', 'Vector spaces deleted page'),
-        ('P-DIARY', 'secret plan');
-    INSERT INTO textbox_text_content (page_id, text) VALUES ('P-2', 'Eigenvalues are fun');
-    INSERT INTO outline_text_content (page_id, text, deleted) VALUES ('P-1', 'Chapter 1', 0), ('P-1', 'Removed heading', 1);
-    INSERT INTO pdf_text_content (text_id, text) VALUES (1, 'Linear maps preserve 50% of nothing');
+        ('P-DIARY', 'secret plan'),
+        ('P-LOCKED', 'locked content');
+    INSERT INTO textbox_text_content (page_id, text) VALUES
+        ('P-2', 'Eigenvalues are fun'),
+        ('P-LONG-2', 'repeat once'),
+        ('P-LONG-2', 'repeat twice');
+    INSERT INTO outline_text_content (page_id, text, deleted) VALUES
+        ('P-1', 'Chapter 1', 0),
+        ('P-1', 'Removed heading', 1),
+        ('P-LONG-2', 'Übungsblatt', 0);
+    INSERT INTO pdf_text_content (text_id, text) VALUES
+        (1, 'Linear maps preserve 50% of nothing'),
+        (2, replace(printf('%.*c', 13000, 'x'), 'x', 'lorem ips '));
     """
 }

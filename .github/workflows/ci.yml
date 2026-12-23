@@ -27,6 +27,22 @@ jobs:
           ./install.sh --help
           ./uninstall.sh --help
           ./update.sh --help
+      - name: Check installer helpers
+        run: |
+          export HOME="$RUNNER_TEMP/home"
+          mkdir -p "$HOME/.cursor"
+          echo '{"mcpServers":{"mine":{"command":"x"},"goodnotes-reader":{"command":"/other"}}}' > "$HOME/.cursor/mcp.json"
+          if zsh -c 'source lib/common.zsh; edit_json add "$CONFIG[cursor]" mcpServers'; then exit 1; fi
+          test "$(jq -c .mcpServers "$HOME/.cursor/mcp.json")" = '{"mine":{"command":"x"},"goodnotes-reader":{"command":"/other"}}'
+          zsh -c 'source lib/common.zsh; edit_json add "$CONFIG[windsurf]" mcpServers && edit_json remove "$CONFIG[windsurf]" mcpServers'
+          test "$(jq -c .mcpServers "$HOME/.codeium/windsurf/mcp_config.json")" = '{}'
+          before=$(jq -r .version plugin/.claude-plugin/plugin.json)
+          after=$(zsh lib/bump-version.zsh minor)
+          test "$(jq -r .version plugin/.claude-plugin/plugin.json)" = "$after"
+          test "$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)" = "$after"
+          grep -qx "let appVersion = \"$after\"" Sources/GoodnotesReader/Version.swift
+          test "$before" != "$after"
+          git checkout -- plugin Resources Sources
       - name: Test
         run: swift test --no-parallel
       - name: Build release app bundle

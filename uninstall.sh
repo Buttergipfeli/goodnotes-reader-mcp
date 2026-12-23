@@ -44,16 +44,14 @@ unregister() {
       if has agy; then
         agy mcp remove "$NAME"
       else
-        edit_json remove "$CONFIG[antigravity]" mcpServers "$NAME"
+        edit_json remove "$CONFIG[antigravity]" mcpServers
       fi ;;
-    opencode)
-      edit_json remove "$CONFIG[opencode]" mcp "$NAME"
-      edit_json remove "${CONFIG[opencode]%c}" mcp "$NAME" ;;
-    vscode) edit_json remove "$CONFIG[vscode]" servers "$NAME" ;;
+    opencode) edit_json remove "$CONFIG[opencode]" mcp && edit_json remove "${CONFIG[opencode]%c}" mcp ;;
+    vscode) edit_json remove "$CONFIG[vscode]" servers ;;
     app)
       [[ -x $SERVER ]] && "$SERVER" revoke
       rm -rf "$APP" ;;
-    *) edit_json remove "$CONFIG[$1]" mcpServers "$NAME" ;;
+    *) edit_json remove "$CONFIG[$1]" mcpServers ;;
   esac
 }
 
@@ -69,7 +67,7 @@ step "Removing Goodnotes Reader"
 run_for_selected unregister
 
 step "Done. Restart the AI tools you changed."
-if (( ${selected[(Ie)app]} )); then
+if (( ${selected[(Ie)app]} )) && [[ ! -e $APP ]]; then
   print "You can delete ${ROOT/#$HOME/~} now."
 fi
 if ! has claude && [[ -d /Applications/Claude.app ]]; then

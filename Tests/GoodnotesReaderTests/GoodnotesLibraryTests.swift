@@ -11,9 +11,10 @@ struct GoodnotesLibraryTests {
     @Test func listsActiveNotebooksNewestFirstWithFolderAndPageCount() throws {
         let output = try fixture.library.listNotebooks(nameContains: nil, folderContains: nil, limit: 50, offset: 0)
 
-        #expect(output.hasPrefix("Notebooks 1-2 of 2"))
+        #expect(output.hasPrefix("Notebooks 1-4 of 4"))
         #expect(output.contains("- Linear Algebra\n  id: DOC-ALGEBRA\n  folder: Uni / Math\n  pages: 3"))
         #expect(output.contains("- Diary [password protected, content hidden]"))
+        #expect(output.contains("- Locked plans [password protected, content hidden]"))
         #expect(!output.contains("Trashed notes"))
         let algebra = try #require(output.range(of: "Linear Algebra"))
         let diary = try #require(output.range(of: "Diary"))
@@ -24,18 +25,22 @@ struct GoodnotesLibraryTests {
         let byName = try fixture.library.listNotebooks(nameContains: "alg", folderContains: nil, limit: 50, offset: 0)
         let byFolder = try fixture.library.listNotebooks(nameContains: nil, folderContains: "math", limit: 50, offset: 0)
         let none = try fixture.library.listNotebooks(nameContains: "%", folderContains: nil, limit: 50, offset: 0)
+        let uppercase = try fixture.library.listNotebooks(nameContains: "LINEAR", folderContains: nil, limit: 50, offset: 0)
 
         #expect(byName.contains("Linear Algebra") && !byName.contains("Diary"))
+        #expect(uppercase.contains("Linear Algebra"))
         #expect(byFolder.contains("Linear Algebra") && !byFolder.contains("Diary"))
         #expect(none == "No notebooks found.")
     }
 
     @Test func paginatesNotebooks() throws {
         let first = try fixture.library.listNotebooks(nameContains: nil, folderContains: nil, limit: 1, offset: 0)
-        let second = try fixture.library.listNotebooks(nameContains: nil, folderContains: nil, limit: 1, offset: 1)
+        let last = try fixture.library.listNotebooks(nameContains: nil, folderContains: nil, limit: 1, offset: 3)
+        let beyond = try fixture.library.listNotebooks(nameContains: nil, folderContains: nil, limit: 1, offset: 10)
 
         #expect(first.contains("call again with offset 1"))
-        #expect(second.hasPrefix("Notebooks 2-2 of 2") && !second.contains("call again"))
+        #expect(last.hasPrefix("Notebooks 4-4 of 4") && !last.contains("call again"))
+        #expect(beyond == "No notebooks at offset 10, there are 4.")
     }
 
     @Test func listsFolderPathsWithoutDeletedFolders() throws {
@@ -75,12 +80,28 @@ struct GoodnotesLibraryTests {
     @Test func treatsWildcardsLiterally() throws {
         #expect(try fixture.library.search(query: "50%", limit: 20).contains("[pdf text]"))
         #expect(try fixture.library.search(query: "_", limit: 20) == "No matches for \"_\".")
+        #expect(try fixture.library.search(query: "*", limit: 20) == "No matches for \"*\".")
+        #expect(try fixture.library.search(query: "Line?r", limit: 20) == "No matches for \"Line?r\".")
     }
 
     @Test func hidesPasswordProtectedAndDeletedNotebooksFromSearch() throws {
         #expect(try fixture.library.search(query: "secret", limit: 20) == "No matches for \"secret\".")
         #expect(try fixture.library.search(query: "Diary", limit: 20) == "No matches for \"Diary\".")
         #expect(try fixture.library.search(query: "Trashed", limit: 20) == "No matches for \"Trashed\".")
+        #expect(try fixture.library.search(query: "quaternions", limit: 20) == "No matches for \"quaternions\".")
+        #expect(try fixture.library.search(query: "locked", limit: 20) == "No matches for \"locked\".")
+    }
+
+    @Test func ignoresCaseAndAccentsBeyondASCII() throws {
+        #expect(try fixture.library.search(query: "ÜBUNGSBLATT", limit: 20).contains("[outline] Long PDF, page 2"))
+        #expect(try fixture.library.search(query: "übungsBLATT", limit: 20).contains("[outline] Long PDF, page 2"))
+    }
+
+    @Test func returnsEachPageOncePerSource() throws {
+        let output = try fixture.library.search(query: "repeat", limit: 20)
+
+        #expect(output.hasPrefix("1 matches"))
+        #expect(output.contains("[typed text] Long PDF, page 2"))
     }
 
     @Test func limitsSearchResults() throws {
@@ -111,14 +132,41 @@ struct GoodnotesLibraryTests {
 
     @Test func reportsEmptyRange() throws {
         let output = try fixture.library.readNotebook(id: GoodnotesFixture.algebra, startPage: 9, endPage: 12)
+        let reversed = try fixture.library.readNotebook(id: GoodnotesFixture.algebra, startPage: 3, endPage: 2)
 
         #expect(output.hasSuffix("No pages in the requested range."))
+        #expect(reversed.hasSuffix("No pages in the requested range."))
+    }
+
+    @Test func survivesExtremePageNumbers() throws {
+        let huge = try fixture.library.readNotebook(id: GoodnotesFixture.algebra, startPage: Int.max, endPage: Int.max)
+        let wide = try fixture.library.readNotebook(id: GoodnotesFixture.algebra, startPage: 1, endPage: Int.max)
+
+        #expect(huge.hasSuffix("No pages in the requested range."))
+        #expect(wide.contains("## Page 3"))
+    }
+
+    @Test func defaultsToTwentyPages() throws {
+        let output = try fixture.library.readNotebook(id: GoodnotesFixture.algebra, startPage: 2, endPage: nil)
+
+        #expect(output.contains("## Page 2") && output.contains("## Page 3"))
+    }
+
+    @Test func cutsOffAPageThatAloneExceedsTheOutputLimit() throws {
+        let output = try fixture.library.readNotebook(id: GoodnotesFixture.long, startPage: 1, endPage: 2)
+
+        #expect(output.count < GoodnotesLibrary.maxOutputCharacters + 200)
+        #expect(output.contains("[Page 1 is too long and was cut off here.]"))
+        #expect(output.hasSuffix("Continue with start_page 2."))
+        #expect(try fixture.library.readNotebook(id: GoodnotesFixture.long, startPage: 2, endPage: 2).contains("Übungsblatt"))
     }
 
     @Test func doesNotReadPasswordProtectedNotebooks() throws {
-        let output = try fixture.library.readNotebook(id: GoodnotesFixture.diary, startPage: 1, endPage: 20)
+        let diary = try fixture.library.readNotebook(id: GoodnotesFixture.diary, startPage: 1, endPage: 20)
+        let locked = try fixture.library.readNotebook(id: GoodnotesFixture.locked, startPage: 1, endPage: 20)
 
-        #expect(output == "\"Diary\" is password protected in Goodnotes. Its content is not shared.")
+        #expect(diary == "\"Diary\" is password protected in Goodnotes. Its content is not shared.")
+        #expect(locked == "\"Locked plans\" is password protected in Goodnotes. Its content is not shared.")
     }
 
     @Test func throwsForUnknownOrDeletedNotebooks() {

@@ -13,8 +13,14 @@ struct TextFormattingTests {
         #expect(GoodnotesLibrary.bestRecognitionCandidates(raw) == expected)
     }
 
-    @Test func escapesLikeWildcards() {
-        #expect(GoodnotesLibrary.likePattern("50%_a\\b") == "%50\\%\\_a\\\\b%")
+    @Test(arguments: [
+        ("Ab1", "*[Aa][Bb]1*"),
+        ("Übung", "*[Üü][Bb][Uu][Nn][Gg]*"),
+        ("ß", "*"),
+        ("a*?[]%_", "*[Aa][*][?][[]]%_*"),
+    ])
+    func buildsCaseInsensitiveGlobPrefilter(word: String, expected: String) {
+        #expect(GoodnotesLibrary.globPattern(word) == expected)
     }
 
     @Test func cutsSnippetAroundMatchCaseAndDiacriticInsensitive() {

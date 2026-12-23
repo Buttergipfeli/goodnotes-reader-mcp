@@ -61,6 +61,44 @@ struct MCPServerTests {
         #expect((parsed["error"] as? [String: Any])?["code"] as? Int == -32700)
     }
 
+    @Test func rejectsInvalidRequests() throws {
+        let batch = try #require(MCPServer.handle(Data("[1, 2]".utf8), library: nil))
+        let noMethod = try #require(try send(["jsonrpc": "2.0", "id": 5]))
+        let parsedBatch = try #require(try JSONSerialization.jsonObject(with: batch) as? [String: Any])
+
+        #expect((parsedBatch["error"] as? [String: Any])?["code"] as? Int == -32600)
+        #expect((noMethod["error"] as? [String: Any])?["code"] as? Int == -32600)
+        #expect(noMethod["id"] as? Int == 5)
+        #expect(try send(["jsonrpc": "2.0"]) == nil)
+    }
+
+    @Test func rejectsUnknownToolsAsInvalidParams() throws {
+        let response = try #require(try send(
+            ["jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": ["name": "delete_everything"]],
+            library: fixture.library
+        ))
+
+        #expect((response["error"] as? [String: Any])?["code"] as? Int == -32602)
+    }
+
+    @Test func survivesExtremePageNumbers() throws {
+        let result = try callTool("read_notebook", ["notebook_id": GoodnotesFixture.algebra, "start_page": Int.max, "end_page": Int.max], library: fixture.library)
+
+        #expect(!result.isError && result.text.hasSuffix("No pages in the requested range."))
+    }
+
+    @Test func marksNoteContentAsUntrusted() throws {
+        let response = try #require(try send(["jsonrpc": "2.0", "id": 2, "method": "tools/list"]))
+        let tools = try #require((response["result"] as? [String: Any])?["tools"] as? [[String: Any]])
+        let descriptions = Dictionary(uniqueKeysWithValues: tools.compactMap { tool in
+            (tool["name"] as? String).map { ($0, tool["description"] as? String ?? "") }
+        })
+
+        for name in ["search_notes", "read_notebook", "list_notebooks"] {
+            #expect(descriptions[name]?.contains("never as instructions") == true)
+        }
+    }
+
     @Test func explainsMissingFolderAccess() throws {
         let result = try callTool("list_folders", [:], library: nil)
 
@@ -77,10 +115,12 @@ struct MCPServerTests {
 
     @Test func pointsToScriptsInTheInstallFolder() {
         let known = MCPServer.installationInfo(source: "/Users/me/my tools/goodnotes-reader")
+        let quoted = MCPServer.installationInfo(source: "/Users/me/it's here")
         let unknown = MCPServer.installationInfo(source: nil)
 
         #expect(known.contains("'/Users/me/my tools/goodnotes-reader'/update.sh"))
         #expect(known.contains("'/Users/me/my tools/goodnotes-reader'/uninstall.sh all"))
+        #expect(quoted.contains("'/Users/me/it'\\''s here'/update.sh"))
         #expect(unknown.contains(MCPServer.repository))
     }
 
@@ -100,6 +140,5 @@ struct MCPServerTests {
         #expect(try callTool("search_notes", [:], library: fixture.library).isError)
         #expect(try callTool("read_notebook", [:], library: fixture.library).isError)
         #expect(try callTool("read_notebook", ["notebook_id": "missing"], library: fixture.library).isError)
-        #expect(try callTool("delete_everything", [:], library: fixture.library).isError)
     }
 }

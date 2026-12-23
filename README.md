@@ -30,7 +30,7 @@ To skip the list, name the tools: `install.sh all` or e.g. `install.sh claude-co
 
 | Tool | What the script changes |
 | --- | --- |
-| `claude-code` | `claude plugin install goodnotes-reader` |
+| `claude-code` | `claude plugin marketplace add` (this folder) and `claude plugin install goodnotes-reader@goodnotes-reader` |
 | `claude-desktop` | `~/Library/Application Support/Claude/claude_desktop_config.json` |
 | `codex` | `codex mcp add` |
 | `gemini` | `gemini mcp add -s user` |
@@ -56,7 +56,7 @@ Then add this to the tool's MCP settings and replace `YOUR_NAME` with your macOS
 ```json
 {
   "mcpServers": {
-    "goodnotes": {
+    "goodnotes-reader": {
       "command": "/Users/YOUR_NAME/Applications/GoodnotesReader.app/Contents/MacOS/GoodnotesReader",
       "args": ["mcp"]
     }

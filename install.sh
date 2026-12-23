@@ -6,7 +6,7 @@ source "$ROOT/lib/common.zsh"
 
 BUILD_DIR=${BUILD_DIR:-$ROOT/.build}
 CODESIGN_IDENTITY=${CODESIGN_IDENTITY:--}
-STDIO_ENTRY="{\"command\":\"$SERVER\",\"args\":[\"mcp\"]}"
+VSCODE_ENTRY='import json, sys; print(json.dumps({"name": sys.argv[1], "type": "stdio", "command": sys.argv[2], "args": ["mcp"]}))'
 TARGETS=($TOOLS)
 FAILURE="add manually: $SERVER mcp"
 typeset -A CHANGES=(
@@ -37,7 +37,7 @@ usage() {
 register() {
   case $1 in
     claude-code)
-      claude plugin marketplace add "$MARKETPLACE" >/dev/null 2>&1 || true
+      claude plugin marketplace add "$ROOT" >/dev/null 2>&1 || true
       claude plugin install "$PLUGIN" ;;
     codex) codex mcp add "$NAME" -- "$SERVER" mcp ;;
     gemini)
@@ -47,12 +47,12 @@ register() {
       if has agy; then
         agy mcp add "$NAME" -- "$SERVER" mcp
       else
-        edit_json add "$CONFIG[antigravity]" mcpServers "$NAME" "$STDIO_ENTRY"
+        edit_json add "$CONFIG[antigravity]" mcpServers
       fi ;;
     opencode) (cd "$HOME" && opencode mcp add "$NAME" -- "$SERVER" mcp) ;;
-    vscode) code --add-mcp "{\"name\":\"$NAME\",\"type\":\"stdio\",\"command\":\"$SERVER\",\"args\":[\"mcp\"]}" ;;
-    cursor) edit_json add "$CONFIG[cursor]" mcpServers "$NAME" "{\"type\":\"stdio\",\"command\":\"$SERVER\",\"args\":[\"mcp\"]}" ;;
-    *) edit_json add "$CONFIG[$1]" mcpServers "$NAME" "$STDIO_ENTRY" ;;
+    vscode) code --add-mcp "$(/usr/bin/python3 -I -c "$VSCODE_ENTRY" "$NAME" "$SERVER")" ;;
+    cursor) edit_json add "$CONFIG[cursor]" mcpServers type stdio ;;
+    *) edit_json add "$CONFIG[$1]" mcpServers ;;
   esac
 }
 
@@ -96,5 +96,5 @@ fi
 
 step "Done. Restart your AI tools and ask about your Goodnotes notes."
 if ! has claude && [[ -d /Applications/Claude.app ]]; then
-  print "Claude Code in the Claude app: run /plugin marketplace add $MARKETPLACE, then /plugin install $PLUGIN"
+  print "Claude Code in the Claude app: run /plugin marketplace add $ROOT, then /plugin install $PLUGIN"
 fi

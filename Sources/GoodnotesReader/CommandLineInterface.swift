@@ -5,23 +5,27 @@ enum CommandLineInterface {
     Usage:
       GoodnotesReader notebooks [--name TEXT] [--folder TEXT] [--limit N] [--offset N]
       GoodnotesReader folders
-      GoodnotesReader search QUERY [--limit N]
+      GoodnotesReader search QUERY... [--limit N]
       GoodnotesReader read NOTEBOOK_ID [--from PAGE] [--to PAGE]
       GoodnotesReader mcp       (MCP server over stdio)
       GoodnotesReader revoke    (forget the folder access)
     """
+    private static let libraryCommands: Set = ["notebooks", "folders", "search", "read"]
 
     static func run(_ arguments: [String]) -> Int32 {
-        guard let command = arguments.first else {
-            print(usage)
-            return 0
-        }
+        let command = arguments.first ?? ""
         switch command {
         case "mcp":
             return MCPServer.run()
         case "revoke":
             FolderAccess.revoke()
             return 0
+        case "help", "-h", "--help":
+            print(usage)
+            return 0
+        case _ where !libraryCommands.contains(command):
+            fail(usage)
+            return 64
         default:
             break
         }
@@ -40,28 +44,28 @@ enum CommandLineInterface {
                 print(try library.listNotebooks(
                     nameContains: options["name"],
                     folderContains: options["folder"],
-                    limit: integer(options["limit"], default: 50, in: 1...200),
-                    offset: integer(options["offset"], default: 0, in: 0...Int.max)
+                    limit: Limits.clamp(options["limit"].flatMap(Int.init), default: 50, to: Limits.notebooks),
+                    offset: Limits.clamp(options["offset"].flatMap(Int.init), default: 0, to: Limits.offset)
                 ))
             case "folders":
                 print(try library.listFolders())
             case "search":
-                guard let query = positional.first, !query.isEmpty else {
+                let query = positional.joined(separator: " ")
+                guard !query.isEmpty else {
                     fail(usage)
                     return 64
                 }
-                print(try library.search(query: query, limit: integer(options["limit"], default: 20, in: 1...100)))
-            case "read":
+                print(try library.search(query: query, limit: Limits.clamp(options["limit"].flatMap(Int.init), default: 20, to: Limits.searchResults)))
+            default:
                 guard let id = positional.first else {
                     fail(usage)
                     return 64
                 }
-                let start = integer(options["from"], default: 1, in: 1...Int.max)
-                let end = integer(options["to"], default: start + 19, in: 1...Int.max)
-                print(try library.readNotebook(id: id, startPage: start, endPage: end))
-            default:
-                fail(usage)
-                return 64
+                print(try library.readNotebook(
+                    id: id,
+                    startPage: Limits.clamp(options["from"].flatMap(Int.init), default: 1, to: Limits.page),
+                    endPage: options["to"].flatMap(Int.init).map { Limits.clamp($0, default: 1, to: Limits.page) }
+                ))
             }
             return 0
         } catch {
@@ -75,17 +79,18 @@ enum CommandLineInterface {
         var options: [String: String] = [:]
         var iterator = arguments.makeIterator()
         while let argument = iterator.next() {
-            if argument.hasPrefix("--") {
-                options[String(argument.dropFirst(2))] = iterator.next()
-            } else {
+            guard argument.hasPrefix("--") else {
                 positional.append(argument)
+                continue
+            }
+            let option = argument.dropFirst(2)
+            if let separator = option.firstIndex(of: "=") {
+                options[String(option[..<separator])] = String(option[option.index(after: separator)...])
+            } else {
+                options[String(option)] = iterator.next()
             }
         }
         return (positional, options)
-    }
-
-    static func integer(_ value: String?, default fallback: Int, in range: ClosedRange<Int>) -> Int {
-        min(max(value.flatMap(Int.init) ?? fallback, range.lowerBound), range.upperBound)
     }
 
     private static func fail(_ message: String) {

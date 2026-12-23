@@ -1,7 +1,6 @@
 APP="$HOME/Applications/GoodnotesReader.app"
 SERVER="$APP/Contents/MacOS/GoodnotesReader"
-NAME=goodnotes
-MARKETPLACE=Buttergipfeli/goodnotes-reader
+NAME=goodnotes-reader
 PLUGIN=goodnotes-reader@goodnotes-reader
 
 TOOLS=(claude-code claude-desktop codex gemini antigravity opencode vscode cursor windsurf devin)
@@ -29,29 +28,36 @@ typeset -A CONFIG=(
 
 EDIT_JSON='
 import json, os, shutil, sys
-action, path, root, name = sys.argv[1:5]
+action, path, root, name, server = sys.argv[1:6]
+extra = dict(zip(sys.argv[6::2], sys.argv[7::2]))
 exists = os.path.exists(path) and os.path.getsize(path) > 0
 data = {}
 if exists:
     with open(path) as f:
         data = json.load(f)
+servers = data.setdefault(root, {})
+current = servers.get(name)
+if current is not None:
+    command = current.get("command")
+    if server not in (command if isinstance(command, list) else [command]):
+        sys.exit(f"{name} in {path} belongs to another program, left unchanged")
 if action == "remove":
-    if name not in data.get(root, {}):
+    if current is None:
         sys.exit(0)
-    del data[root][name]
+    del servers[name]
 else:
-    data.setdefault(root, {})[name] = json.loads(sys.argv[5])
+    servers[name] = {**extra, "command": server, "args": ["mcp"]}
 if exists:
-    shutil.copyfile(path, path + ".goodnotes-reader.bak")
+    shutil.copy2(path, path + ".goodnotes-reader.bak")
 os.makedirs(os.path.dirname(path), exist_ok=True)
 with open(path, "w") as f:
-    json.dump(data, f, indent=2)
+    json.dump(data, f, indent=2, ensure_ascii=False)
     f.write("\n")
 '
 
-step() { print -P "%B==> $1%b" }
+step() { print -P "%B==> ${1//\%/%%}%b" }
 has() { command -v "$1" >/dev/null 2>&1 }
-edit_json() { /usr/bin/python3 -I -c "$EDIT_JSON" "$@" }
+edit_json() { /usr/bin/python3 -I -c "$EDIT_JSON" "$1" "$2" "$3" "$NAME" "$SERVER" "${@:4}" }
 
 is_installed() {
   case $1 in
